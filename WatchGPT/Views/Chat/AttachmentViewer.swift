@@ -6,20 +6,70 @@ enum AttachmentSource: Hashable {
     case remote(RemoteImage, conversationID: String)
 }
 
-struct AttachmentViewer: View {
+struct AttachmentGallery: View {
+    private let sources: [AttachmentSource]
+    @State private var selected: AttachmentSource?
+    @State private var showsBack = true
+    @State private var zoomed = false
+
+    init(source: AttachmentSource, gallery: [AttachmentSource]) {
+        var seen: Set<AttachmentSource> = []
+        sources = (gallery.contains(source) ? gallery : [source]).filter { seen.insert($0).inserted }
+        _selected = State(initialValue: source)
+    }
+
+    var body: some View {
+        Group {
+            if sources.count == 1, let source = sources.first {
+                page(source)
+            } else {
+                ScrollView(.horizontal) {
+                    LazyHStack(spacing: 0) {
+                        ForEach(sources, id: \.self) { source in
+                            page(source)
+                                .containerRelativeFrame(.horizontal)
+                                .id(source)
+                        }
+                    }
+                    .scrollTargetLayout()
+                }
+                .scrollPosition(id: $selected)
+                .scrollTargetBehavior(.paging)
+                .scrollIndicators(.hidden)
+                .scrollDisabled(zoomed)
+            }
+        }
+        .onChange(of: selected) { _, _ in
+            zoomed = false
+            showsBack = true
+        }
+        .ignoresSafeArea()
+        .background { Color.black.ignoresSafeArea() }
+        .toolbar(showsBack ? .visible : .hidden, for: .navigationBar)
+        .toolbarBackground(.hidden, for: .navigationBar)
+        .toolbar(.hidden, for: .bottomBar)
+        .persistentSystemOverlays(.hidden)
+    }
+
+    private func page(_ source: AttachmentSource) -> some View {
+        AttachmentViewer(source: source, active: selected == source, showsBack: $showsBack, zoomed: $zoomed)
+    }
+}
+
+private struct AttachmentViewer: View {
     @Environment(ChatStore.self) private var store
-    @Environment(\.dismiss) private var dismiss
     let source: AttachmentSource
+    let active: Bool
+    @Binding var showsBack: Bool
+    @Binding var zoomed: Bool
     @State private var picture: UIImage?
     @State private var failed = false
     @State private var attempt = 0
-    @State private var showsBack = true
 
     var body: some View {
-        ZStack(alignment: .topLeading) {
+        Group {
             if let picture {
-                AttachmentCanvas(picture: picture, showsBack: $showsBack)
-                    .ignoresSafeArea()
+                AttachmentCanvas(picture: picture, active: active, showsBack: $showsBack, zoomed: $zoomed)
             } else if failed {
                 VStack(spacing: 8) {
                     Image(systemName: "photo")
@@ -44,27 +94,8 @@ struct AttachmentViewer: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .accessibilityLabel("Загрузка фото")
             }
-            if showsBack || picture == nil {
-                Button {
-                    dismiss()
-                } label: {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(.white)
-                        .frame(width: 38, height: 38)
-                        .background(.black.opacity(0.65), in: Circle())
-                        .contentShape(Circle())
-                }
-                .buttonStyle(PressableStyle())
-                .accessibilityLabel("Назад")
-                .padding(.leading, 3)
-            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background { Color.black.ignoresSafeArea() }
-        .toolbar(.hidden, for: .navigationBar, .bottomBar)
-        .persistentSystemOverlays(.hidden)
-        .accessibilityAction(named: Text("Назад")) { dismiss() }
         .task(id: attempt) { await load() }
     }
 
@@ -94,7 +125,9 @@ struct AttachmentViewer: View {
 
 private struct AttachmentCanvas: View {
     let picture: UIImage
+    let active: Bool
     @Binding var showsBack: Bool
+    @Binding var zoomed: Bool
     @State private var zoom = 1.0
     @State private var center = CGSize.zero
     @GestureState private var drag = CGSize.zero
@@ -119,7 +152,7 @@ private struct AttachmentCanvas: View {
                 .clipped()
                 .contentShape(Rectangle())
                 .gesture(taps(fill: fill))
-                .simultaneousGesture(pan(limits: limits))
+                .simultaneousGesture(pan(limits: limits), including: zoom > Self.minZoom ? .all : .subviews)
                 .accessibilityLabel("Изображение")
                 .accessibilityValue(zoom.formatted(.percent.precision(.fractionLength(0))))
                 .accessibilityAdjustableAction { direction in
@@ -135,13 +168,22 @@ private struct AttachmentCanvas: View {
         .focusEffectDisabled()
         .digitalCrownRotation($zoom, from: Self.minZoom, through: Self.maxZoom, by: 0.1,
                               sensitivity: .low, isContinuous: false, isHapticFeedbackEnabled: false)
-        .onAppear { crownFocused = true }
+        .onChange(of: active, initial: true) { _, visible in
+            crownFocused = visible
+            if !visible { setZoomToFit() }
+        }
         .onChange(of: zoom) { old, value in
             if value <= Self.minZoom { center = .zero }
-            if (old <= Self.minZoom) != (value <= Self.minZoom) {
-                showsBack = value <= Self.minZoom
+            if active, (old <= Self.minZoom) != (value <= Self.minZoom) {
+                zoomed = value > Self.minZoom
+                showsBack = !zoomed
             }
         }
+    }
+
+    private func setZoomToFit() {
+        zoom = Self.minZoom
+        center = .zero
     }
 
     private func taps(fill: Double) -> some Gesture {

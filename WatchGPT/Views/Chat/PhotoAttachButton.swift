@@ -149,7 +149,7 @@ struct AttachmentStrip: View {
     var body: some View {
         HStack(spacing: 4) {
             ForEach(names, id: \.self) { name in
-                NavigationLink(value: Route.attachment(.local(name))) {
+                NavigationLink(value: Route.attachment(.local(name), gallery: names.map(AttachmentSource.local))) {
                     AttachmentImage(name: name, pixels: 180)
                         .frame(width: names.count == 1 ? 72 : 44, height: names.count == 1 ? 72 : 44)
                         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))

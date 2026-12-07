@@ -5257,17 +5257,6 @@
         }
       }
     },
-    "Открыть решение" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open solution"
-          }
-        }
-      }
-    },
     "Открыть фото" : {
       "extractionState" : "stale",
       "localizations" : {

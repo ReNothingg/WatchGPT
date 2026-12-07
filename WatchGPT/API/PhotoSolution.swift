@@ -1,9 +1,7 @@
 import Foundation
 
-struct PhotoSolution: Identifiable {
-    let id: UUID
+struct PhotoSolution {
     let pages: [String]
-    let hasSteps: Bool
 
     init?(message: ChatMessage) {
         guard message.role == .assistant, message.photoSolution == true, !message.isError else { return nil }
@@ -24,9 +22,7 @@ struct PhotoSolution: Identifiable {
             }
         }
         Self.append(draft, to: &sections)
-        id = message.id
-        hasSteps = sections.count > 1
-        pages = hasSteps ? sections : [text]
+        pages = sections.count > 1 ? sections : [text]
     }
 
     private static func append(_ lines: [String], to sections: inout [String]) {

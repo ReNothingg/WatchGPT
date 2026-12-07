@@ -114,14 +114,11 @@ struct ChatView: View {
             case .places: PlacesView()
             case .privacy: PrivacyView()
             case let .gptChat(id, title): GPTChatView(chatID: id, title: title)
-            case let .attachment(source): AttachmentViewer(source: source)
+            case let .attachment(source, gallery): AttachmentGallery(source: source, gallery: gallery)
             }
         }
         .fullScreenCover(isPresented: Bindable(store).isVoiceSheetPresented) {
             RecordView()
-        }
-        .sheet(item: Bindable(store).presentedSolution) { solution in
-            PhotoSolutionView(solution: solution, fontScale: store.answerFontScale)
         }
         .handoffActivity(
             isActive: store.codeHandoff != nil || (store.handoff && store.path.isEmpty && !store.isBusy && store.lastAnswer != nil),

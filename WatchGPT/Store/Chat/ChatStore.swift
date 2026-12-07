@@ -80,7 +80,6 @@ final class ChatStore {
     var codeHandoff: URL?
     @ObservationIgnored var codeHandoffTask: Task<Void, Never>?
     var pendingImages: [String] = []
-    var presentedSolution: PhotoSolution?
     var loadingPhotos = false
     var photoSelection: [PhotosPickerItem] = [] {
         didSet { if photoSelection != oldValue { loadPhotos(photoSelection) } }

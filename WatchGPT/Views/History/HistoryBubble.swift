@@ -45,14 +45,14 @@ struct HistoryBubble: View {
 
     @ViewBuilder private var gallery: some View {
         if images.count == 1 {
-            RemoteImageView(image: images[0], conversationID: conversationID)
+            RemoteImageView(image: images[0], gallery: images, conversationID: conversationID)
         } else {
             let rows = stride(from: 0, to: images.count, by: 2).map { Array(images[$0..<min($0 + 2, images.count)]) }
             VStack(spacing: 4) {
                 ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                     HStack(spacing: 4) {
                         ForEach(row) { image in
-                            RemoteImageView(image: image, conversationID: conversationID, square: true)
+                            RemoteImageView(image: image, gallery: images, conversationID: conversationID, square: true)
                         }
                         if row.count == 1 {
                             Color.clear.aspectRatio(1, contentMode: .fit)
@@ -67,6 +67,7 @@ struct HistoryBubble: View {
 struct RemoteImageView: View {
     @Environment(ChatStore.self) private var store
     let image: RemoteImage
+    let gallery: [RemoteImage]
     let conversationID: String
     var square = false
 
@@ -102,7 +103,8 @@ struct RemoteImageView: View {
             .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             .onTapGesture {
                 if picture != nil {
-                    store.path.append(.attachment(.remote(image, conversationID: conversationID)))
+                    let sources = gallery.map { AttachmentSource.remote($0, conversationID: conversationID) }
+                    store.path.append(.attachment(.remote(image, conversationID: conversationID), gallery: sources))
                 } else if failed {
                     failed = false
                     attempt += 1

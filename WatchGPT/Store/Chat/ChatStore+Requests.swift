@@ -35,7 +35,7 @@ extension ChatStore {
         guard messages.last(where: { $0.role == .user })?.photoSolution == true else { return "" }
         return """
 
-        For this photo, solve the problem shown. If it is illegible or contains multiple tasks, ask a short clarification instead of guessing. Put only the final result first, with units or all roots if needed. Put `---` alone on its own line before each solution step. Use one short independent step per section, no headings or numbering. Prefer 2–5 steps and keep each formula narrow enough for a watch display. Keep the final result and sections in the language of the task if you can identify it.
+        For this photo, solve the problem shown. If it is illegible or contains multiple tasks, ask a short clarification instead of guessing. Put only the final result first, with units or all roots if needed. Write each solution step as a short paragraph in the chat. Prefer 2–5 steps and keep each formula narrow enough for a watch display. Keep the final result and sections in the language of the task if you can identify it.
         """
     }
 

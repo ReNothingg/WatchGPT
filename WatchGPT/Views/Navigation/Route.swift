@@ -3,5 +3,5 @@ import SwiftUI
 enum Route: Hashable {
     case settings, models, usage, voice, history, diagnostics, clientVersion, quickPrompts, claude, places, privacy
     case gptChat(id: String, title: String)
-    case attachment(AttachmentSource)
+    case attachment(AttachmentSource, gallery: [AttachmentSource])
 }

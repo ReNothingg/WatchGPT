@@ -143,20 +143,6 @@ struct MessageRow: View, Equatable {
                                 .transition(.opacity.combined(with: .scale))
                         }
                     }
-                    if let solution {
-                        Button {
-                            WKHaptics.click()
-                            store.presentedSolution = solution
-                        } label: {
-                            Label("Открыть решение", systemImage: "rectangle.on.rectangle")
-                                .font(.caption2.weight(.medium))
-                                .padding(.horizontal, 10)
-                                .frame(height: 27)
-                                .glassBackground(Capsule(), interactive: true)
-                        }
-                        .buttonStyle(PressableStyle())
-                        .padding(.top, 2)
-                    }
                     if settled, let note = message.stop {
                         StopNoteView(note: note, isLast: isLast)
                             .padding(.top, 2)

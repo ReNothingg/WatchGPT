@@ -80,6 +80,7 @@ final class ChatStore {
     var codeHandoff: URL?
     @ObservationIgnored var codeHandoffTask: Task<Void, Never>?
     var pendingImages: [String] = []
+    var presentedSolution: PhotoSolution?
     var loadingPhotos = false
     var photoSelection: [PhotosPickerItem] = [] {
         didSet { if photoSelection != oldValue { loadPhotos(photoSelection) } }
@@ -115,7 +116,13 @@ final class ChatStore {
     var voiceLanguage: String { didSet { defaults.set(voiceLanguage, forKey: Keys.voiceLanguage) } }
     var whisperMode: Bool { didSet { defaults.set(whisperMode, forKey: Keys.whisperMode) } }
     @ObservationIgnored var voiceTask: Task<Void, Never>?
-    @ObservationIgnored var pendingRecording: URL?
+    @ObservationIgnored var pendingRecording: URL? {
+        didSet {
+            if let oldValue, oldValue != pendingRecording {
+                try? FileManager.default.removeItem(at: oldValue)
+            }
+        }
+    }
     var voiceGivingUp = false
     @ObservationIgnored var voiceFailures = 0
     @ObservationIgnored var voiceCloseTask: Task<Void, Never>?
@@ -187,7 +194,8 @@ final class ChatStore {
             claudeEffort = claudeModel.defaultEffort ?? claudeModel.efforts.first ?? "low"
         }
         if let data = d.data(forKey: Keys.usage) {
-            usage = try? JSONDecoder().decode(UsageSnapshot.self, from: data)
+            usage = (try? JSONDecoder().decode(UsageSnapshot.self, from: data))?
+                .resolved(fallbackPlan: auth.tokens?.planType)
         }
         if let usage, usageHistory.isEmpty { usageHistory.record(usage) }
         loadConversation()

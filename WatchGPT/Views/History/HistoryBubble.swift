@@ -73,7 +73,6 @@ struct RemoteImageView: View {
     @State private var picture: UIImage?
     @State private var failed = false
     @State private var attempt = 0
-    @State private var showsFull = false
 
     var body: some View {
         Color.clear
@@ -103,25 +102,17 @@ struct RemoteImageView: View {
             .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             .onTapGesture {
                 if picture != nil {
-                    showsFull = true
+                    store.path.append(.attachment(.remote(image, conversationID: conversationID)))
                 } else if failed {
                     failed = false
                     attempt += 1
                 }
             }
             .task(id: attempt) { await load() }
-            .sheet(isPresented: $showsFull) {
-                if let picture {
-                    ScrollView {
-                        Image(uiImage: picture)
-                            .resizable()
-                            .scaledToFit()
-                    }
-                }
-            }
             .animation(.smooth(duration: 0.25), value: picture != nil)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Изображение")
+            .accessibilityLabel(picture == nil ? "Изображение" : "Открыть фото")
+            .accessibilityAddTraits(picture != nil || failed ? .isButton : [])
     }
 
     private func load() async {

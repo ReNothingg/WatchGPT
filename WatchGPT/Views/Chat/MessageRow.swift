@@ -114,6 +114,8 @@ struct MessageRow: View, Equatable {
             } else {
                 VStack(alignment: .leading, spacing: 4) {
                     let steps = reasoningSteps
+                    let settled = !(isLast && store.isBusy)
+                    let solution = settled && message.text != ChatStore.reportedPlaceholder ? PhotoSolution(message: message) : nil
                     if !steps.isEmpty {
                         ReasoningDisclosure(
                             title: ReasoningFormat.title(seconds: message.thinkingSeconds),
@@ -124,7 +126,8 @@ struct MessageRow: View, Equatable {
                             showingReasoning = true
                         }
                     }
-                    MarkdownText(text: message.text, scale: fontScale, live: isLast && store.status == .streaming)
+                    MarkdownText(text: solution?.pages.joined(separator: "\n\n") ?? message.text,
+                                 scale: fontScale, live: isLast && store.status == .streaming)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .environment(\.tableLongPress, rewriteWithoutTables)
@@ -140,7 +143,20 @@ struct MessageRow: View, Equatable {
                                 .transition(.opacity.combined(with: .scale))
                         }
                     }
-                    let settled = !(isLast && store.isBusy)
+                    if let solution {
+                        Button {
+                            WKHaptics.click()
+                            store.presentedSolution = solution
+                        } label: {
+                            Label("Открыть решение", systemImage: "rectangle.on.rectangle")
+                                .font(.caption2.weight(.medium))
+                                .padding(.horizontal, 10)
+                                .frame(height: 27)
+                                .glassBackground(Capsule(), interactive: true)
+                        }
+                        .buttonStyle(PressableStyle())
+                        .padding(.top, 2)
+                    }
                     if settled, let note = message.stop {
                         StopNoteView(note: note, isLast: isLast)
                             .padding(.top, 2)

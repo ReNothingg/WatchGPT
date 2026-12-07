@@ -1,4 +1,3 @@
-import Charts
 import SwiftUI
 
 struct UsageView: View {
@@ -8,25 +7,21 @@ struct UsageView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 12) {
-                if let usage = store.usage, usage.primary != nil || usage.secondary != nil {
+                if let usage = store.usage, !usage.windows.isEmpty {
                     TimelineView(.periodic(from: .now, by: 30)) { context in
-                        VStack(spacing: 12) {
-                            HStack(spacing: 14) {
-                                if let w = usage.primary { WindowGauge(window: w, now: context.date) }
-                                if let w = usage.secondary { WindowGauge(window: w, now: context.date) }
+                        HStack(alignment: .top, spacing: 6) {
+                            ForEach(Array(usage.windows.enumerated()), id: \.offset) { _, window in
+                                WindowGauge(window: window, now: context.date)
                             }
-                            VStack(spacing: 3) {
-                                if let w = usage.primary { resetLine(w, now: context.date) }
-                                if let w = usage.secondary { resetLine(w, now: context.date) }
-                            }
-                            .padding(.horizontal, 6)
                         }
                     }
-                    if let window = usage.secondary ?? usage.primary {
+                    let showsSecondary = usage.secondary?.isWeekly == true
+                        || (usage.primary?.isWeekly != true && usage.secondary != nil)
+                    if let window = showsSecondary ? usage.secondary : usage.primary {
                         UsageHistoryChart(
                             days: store.usageHistory.recent(7),
-                            weekly: usage.secondary != nil,
-                            windowLabel: window.longLabel
+                            showsSecondary: showsSecondary,
+                            window: window
                         )
                     }
                     if let plan = usage.planLabel {
@@ -38,6 +33,11 @@ struct UsageView: View {
                     Text(error)
                         .font(.footnote)
                         .foregroundStyle(.orange)
+                        .multilineTextAlignment(.center)
+                } else if store.usage != nil {
+                    Text("Данные о лимитах недоступны")
+                        .font(.footnote)
+                        .foregroundStyle(Theme.secondaryText)
                         .multilineTextAlignment(.center)
                 } else {
                     ProgressView().padding(.top, 20)
@@ -70,44 +70,42 @@ struct UsageView: View {
         .tint(Theme.control)
         .task { await store.refreshUsage() }
     }
-
-    private func resetLine(_ window: UsageWindow, now: Date) -> some View {
-        HStack {
-            Text(window.longLabel)
-            Spacer()
-            if let reset = window.resetAt, reset > now {
-                Text("сброс \(reset.formatted(.relative(presentation: .numeric)))")
-                    .foregroundStyle(Theme.secondaryText)
-            } else {
-                Text("сброшен").foregroundStyle(Theme.secondaryText)
-            }
-        }
-        .font(.caption2)
-        .lineLimit(1)
-        .minimumScaleFactor(0.8)
-    }
 }
 
-struct WindowGauge: View {
+private struct WindowGauge: View {
     let window: UsageWindow
     let now: Date
 
     var body: some View {
         let left = window.remainingPercent(at: now)
-        VStack(spacing: 4) {
-            ZStack {
-                UsageRing(remaining: left, lineWidth: 6, showsText: false)
-                Text(Theme.percent(left))
-                    .font(.system(size: 18, weight: .bold, design: .rounded))
-                    .monospacedDigit()
-                    .minimumScaleFactor(0.7)
-            }
-            .frame(width: 70, height: 70)
-            Text(window.shortLabel)
+        VStack(spacing: 5) {
+            UsageRing(remaining: left)
+                .frame(width: 62, height: 62)
+                .accessibilityHidden(true)
+            Text(window.longLabel)
+                .font(.caption.weight(.semibold))
+                .lineLimit(1)
+            resetLabel
                 .font(.caption2)
                 .foregroundStyle(Theme.secondaryText)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(window.longLabel): осталось \(Theme.percent(left))")
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .padding(.horizontal, 4)
+        .padding(.vertical, 8)
+        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 14))
+        .accessibilityElement(children: .combine)
+        .accessibilityValue(Text("Осталось \(Theme.percent(left))"))
+    }
+
+    @ViewBuilder private var resetLabel: some View {
+        if let reset = window.resetAt {
+            if reset > now {
+                Text("сброс \(reset.formatted(.relative(presentation: .numeric)))")
+            } else {
+                Text("сброшен")
+            }
+        }
     }
 }

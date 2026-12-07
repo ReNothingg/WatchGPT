@@ -82,8 +82,8 @@ extension ChatStore {
         }
         writeChats(immediately: true)
         publishWidget()
-        let keep = Set(pendingImages)
-        Task.detached(priority: .utility) { Attachments.prune(keeping: keep) }
+        let unused = Attachments.unused(keeping: Set(pendingImages))
+        Task.detached(priority: .utility) { Attachments.remove(unused) }
     }
 
     func handle(url: URL) {

@@ -7,6 +7,13 @@ extension ChatStore {
         submit(raw, images: canSubmit(raw) ? takePendingImages() : nil)
     }
 
+    func solvePendingPhotos() {
+        let question = String(localized: "Реши фото")
+        guard canSubmit(question), let images = takePendingImages() else { return }
+        didAutoResume = false
+        submit(question, images: images, photoSolution: true)
+    }
+
     func canSubmit(_ raw: String) -> Bool {
         !raw.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !isBusy && AIConsent.shared.isGranted(consentService)
     }
@@ -47,7 +54,7 @@ extension ChatStore {
         !isBusy && messages.last.map { $0.role == .assistant && !$0.isError && !$0.text.isEmpty && $0.text != Self.reportedPlaceholder } == true
     }
 
-    func submit(_ raw: String, refine: ChatMessage.Refinement? = nil, versions: [[ChatMessage]]? = nil, versionIndex: Int? = nil, images: [String]? = nil) {
+    func submit(_ raw: String, refine: ChatMessage.Refinement? = nil, versions: [[ChatMessage]]? = nil, versionIndex: Int? = nil, images: [String]? = nil, photoSolution: Bool? = nil) {
         let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard canSubmit(text) else { return }
         speaker.stop()
@@ -59,7 +66,8 @@ extension ChatStore {
         question.versions = versions
         question.versionIndex = versionIndex
         question.images = images
-        let reply = ChatMessage(role: .assistant, text: "", claude: provider == .claude ? true : nil)
+        question.photoSolution = photoSolution
+        let reply = ChatMessage(role: .assistant, text: "", claude: provider == .claude ? true : nil, photoSolution: photoSolution)
         messages.append(question)
         messages.append(reply)
         widgetPending = WidgetPending(
@@ -88,8 +96,9 @@ extension ChatStore {
     func resend() {
         guard !isBusy, let lastUser = messages.lastIndex(where: { $0.role == .user }) else { return }
         let question = messages[lastUser]
+        guard canSubmit(question.text) else { return }
         messages.removeSubrange(lastUser...)
-        submit(question.text, refine: question.refine, versions: question.versions, versionIndex: question.versionIndex, images: question.images)
+        submit(question.text, refine: question.refine, versions: question.versions, versionIndex: question.versionIndex, images: question.images, photoSolution: question.photoSolution)
     }
 
     func stop() {

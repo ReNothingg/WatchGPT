@@ -74,11 +74,12 @@ extension ChatStore {
             let tokens = try await auth.validTokens()
             let snapshot = try await ChatGPTClient(tokens: tokens).fetchUsage()
             usageError = nil
-            applyUsage(snapshot)
+            applyUsage(snapshot, replacingWindows: true)
         } catch ChatGPTClient.APIError.unauthorized {
             if (try? await auth.refresh()) != nil, let tokens = auth.tokens,
                let snapshot = try? await ChatGPTClient(tokens: tokens).fetchUsage() {
-                applyUsage(snapshot)
+                usageError = nil
+                applyUsage(snapshot, replacingWindows: true)
             }
         } catch {
             usageError = Self.describe(error)
@@ -170,9 +171,10 @@ extension ChatStore {
         return supported.isEmpty ? nil : (invalid, supported)
     }
 
-    func applyUsage(_ snapshot: UsageSnapshot) {
-        var merged = usage.map { $0.merged(with: snapshot) } ?? snapshot
-        if merged.planType == nil { merged.planType = auth.tokens?.planType }
+    func applyUsage(_ snapshot: UsageSnapshot, replacingWindows: Bool = false) {
+        var next = snapshot.resolved(fallbackPlan: usage?.planType ?? auth.tokens?.planType)
+        if !replacingWindows, next.windows.isEmpty { next.updatedAt = .distantPast }
+        let merged = replacingWindows ? next : usage?.merged(with: next) ?? next
         guard merged != usage else { return }
         let contentChanged = merged.ignoringTimestamp != usage?.ignoringTimestamp
         usage = merged
@@ -184,6 +186,7 @@ extension ChatStore {
     }
 
     func signedOut() {
+        discardPendingImages()
         deleteAllChats()
         gptHistory.clear()
         path = []

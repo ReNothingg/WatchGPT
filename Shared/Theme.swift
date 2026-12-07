@@ -2,6 +2,7 @@ import SwiftUI
 
 enum Theme {
     static let accent = Color(red: 0.949, green: 0.949, blue: 0.969)
+    static let link = Color(red: 0.46, green: 0.78, blue: 1)
     static let onAccent = Color.black
     static let toggleOn = Color(red: 0.388, green: 0.388, blue: 0.400)
     static let bubble = Color(red: 0.149, green: 0.149, blue: 0.157)

@@ -52,14 +52,10 @@ final class AudioRecorder {
     @ObservationIgnored private var recordedBeforeResume: TimeInterval = 0
     @ObservationIgnored private var resumedAt = Date.now
     @ObservationIgnored private var interruptionObserver: NSObjectProtocol?
-    @ObservationIgnored private var isWhisper = false
+    @ObservationIgnored private(set) var isWhisper = false
     @ObservationIgnored private var recentLevels: [Float] = []
     @ObservationIgnored private var isResuming = false
     @ObservationIgnored private var startGeneration = 0
-
-    private var fileURL: URL {
-        FileManager.default.temporaryDirectory.appending(path: isWhisper ? "dictation.wav" : "dictation.m4a")
-    }
 
     var isActive: Bool { isRecording || isPaused }
 
@@ -72,16 +68,18 @@ final class AudioRecorder {
         let previous = recorder.map(RecorderBox.init)
         recorder = nil
         isWhisper = whisper
-        let url = fileURL
+        let url = FileManager.default.temporaryDirectory
+            .appending(path: "dictation-\(UUID()).\(whisper ? "wav" : "m4a")")
         let box = try await AudioSessionQueue.run {
             previous?.recorder.stop()
+            previous?.recorder.deleteRecording()
             return try Self.makeRecorder(url: url, whisper: whisper)
         }
         let superseded = generation != startGeneration
         if Task.isCancelled || superseded {
             AudioSessionQueue.async {
                 box.recorder.stop()
-                if !superseded { box.recorder.deleteRecording() }
+                box.recorder.deleteRecording()
             }
             if !superseded { AudioSessionQueue.deactivate() }
             throw CancellationError()
@@ -104,12 +102,12 @@ final class AudioRecorder {
         do {
             try session.setCategory(.record, mode: whisper ? .measurement : .default, options: [])
             try session.setActive(true)
-            try? FileManager.default.removeItem(at: url)
             let recorder = try AVAudioRecorder(url: url, settings: settings(whisper: whisper))
             recorder.isMeteringEnabled = true
             guard recorder.record() else { throw RecorderError.couldNotStart }
             return RecorderBox(recorder)
         } catch {
+            try? FileManager.default.removeItem(at: url)
             try? session.setActive(false, options: .notifyOthersOnDeactivation)
             throw error
         }
@@ -162,12 +160,13 @@ final class AudioRecorder {
     func stop() async -> URL? {
         guard let recorder else { return nil }
         let duration = currentDuration
-        let url = fileURL
+        let url = recorder.url
         let box = RecorderBox(recorder)
         self.recorder = nil
         resetState()
         _ = try? await AudioSessionQueue.run {
             box.recorder.stop()
+            if duration <= 0.3 { box.recorder.deleteRecording() }
             try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         }
         return duration > 0.3 ? url : nil
@@ -272,72 +271,81 @@ final class AudioRecorder {
 }
 
 enum AudioBoost {
-    private static let targetLevel: Float = 0.7
-    private static let maxGain: Float = 31.6
-    private static let chunk: AVAudioFrameCount = 8192
     private static let cutoff: Double = 90
     private static let bitRate = 64_000
-    private static let rawName = "dictation.wav"
     private static let maxLosslessBytes: AVAudioFramePosition = 20_000_000
 
     static func needsBoost(_ url: URL) -> Bool {
-        url.lastPathComponent == rawName
+        url.pathExtension == "wav" && !url.deletingPathExtension().lastPathComponent.hasSuffix("-boosted")
     }
 
     static func prepare(_ url: URL) async -> URL {
         await Task.detached(priority: .userInitiated) {
-            guard let boosted = try? process(url) else { return url }
-            try? FileManager.default.removeItem(at: url)
-            return boosted
+            (try? process(url)) ?? url
         }.value
     }
 
     private static func process(_ input: URL) throws -> URL {
         let source = try AVAudioFile(forReading: input)
         let format = source.processingFormat
+        let window = max(1, Int(format.sampleRate * 0.02))
+        let chunk = AVAudioFrameCount(window * 16)
         guard format.channelCount == 1,
               let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: chunk) else {
             throw CocoaError(.fileReadCorruptFile)
         }
-        let gain = try measureGain(source, buffer: buffer)
+        let gains = try windowGains(source, buffer: buffer, window: window)
         let lossless = source.length * 2 <= maxLosslessBytes
-        let output = input.deletingLastPathComponent()
-            .appending(path: lossless ? "dictation-boosted.wav" : "dictation-boosted.m4a")
-        try? FileManager.default.removeItem(at: output)
-        try encode(source, buffer: buffer, gain: gain, lossless: lossless, to: output)
-        return output
+        let name = input.deletingPathExtension().lastPathComponent + "-boosted"
+        let output = input.deletingLastPathComponent().appending(path: name)
+            .appendingPathExtension(lossless ? "wav" : "m4a")
+        do {
+            try encode(source, buffer: buffer, gains: gains, window: window, lossless: lossless, to: output)
+            return output
+        } catch {
+            try? FileManager.default.removeItem(at: output)
+            throw error
+        }
     }
 
-    private static func measureGain(_ source: AVAudioFile, buffer: AVAudioPCMBuffer) throws -> Float {
-        source.framePosition = 0
+    private static func windowGains(_ source: AVAudioFile, buffer: AVAudioPCMBuffer, window: Int) throws -> [Float] {
         var filter = HighPass(sampleRate: source.processingFormat.sampleRate, cutoff: cutoff)
-        var histogram = [Int](repeating: 0, count: 901)
-        var total = 0
+        var levels: [Float] = []
         while source.framePosition < source.length {
-            try source.read(into: buffer, frameCount: chunk)
+            try source.read(into: buffer, frameCount: buffer.frameCapacity)
             let count = Int(buffer.frameLength)
-            guard count > 0, let samples = buffer.floatChannelData?[0] else { break }
-            for i in 0..<count {
-                let db = 20 * log10(max(abs(filter.process(samples[i])), 1e-6))
-                histogram[min(900, max(0, Int((db + 90) * 10)))] += 1
+            guard count > 0, let samples = buffer.floatChannelData?[0] else {
+                throw CocoaError(.fileReadCorruptFile)
             }
-            total += count
+            for start in stride(from: 0, to: count, by: window) {
+                let end = min(start + window, count)
+                var energy: Float = 0
+                for i in start..<end {
+                    let sample = filter.process(samples[i])
+                    energy += sample * sample
+                }
+                levels.append(10 * log10(max(energy / Float(end - start), 1e-10)))
+            }
         }
-        guard total > 0 else { throw CocoaError(.fileReadCorruptFile) }
+        guard !levels.isEmpty else { throw CocoaError(.fileReadCorruptFile) }
 
-        let skip = total / 1000
-        var seen = 0
-        var bin = 900
-        while bin > 0 {
-            seen += histogram[bin]
-            if seen > skip { break }
-            bin -= 1
+        let sorted = levels.sorted()
+        let floorDB = sorted[(sorted.count - 1) / 10]
+        let gainDB = levels.map { level in
+            let contrast = max(0, min(1, (level - floorDB - 2) / 12))
+            let desired = max(0, min(42, (-20 - level) * 0.9))
+            let background = min(desired, 8)
+            return background + contrast * (desired - background)
         }
-        let peak = pow(10, (Float(bin) / 10 - 90) / 20)
-        return min(maxGain, max(1, targetLevel / peak))
+
+        return (0...gainDB.count).map { index in
+            let left = gainDB[max(0, index - 1)]
+            let right = gainDB[min(index, gainDB.count - 1)]
+            return pow(10, (left + right) / 40)
+        }
     }
 
-    private static func encode(_ source: AVAudioFile, buffer: AVAudioPCMBuffer, gain: Float, lossless: Bool, to url: URL) throws {
+    private static func encode(_ source: AVAudioFile, buffer: AVAudioPCMBuffer, gains: [Float], window: Int, lossless: Bool, to url: URL) throws {
         source.framePosition = 0
         var filter = HighPass(sampleRate: source.processingFormat.sampleRate, cutoff: cutoff)
         let settings: [String: Any] = lossless ? [
@@ -360,11 +368,21 @@ enum AudioBoost {
             interleaved: source.processingFormat.isInterleaved
         )
         while source.framePosition < source.length {
-            try source.read(into: buffer, frameCount: chunk)
+            let firstWindow = Int(source.framePosition) / window
+            try source.read(into: buffer, frameCount: buffer.frameCapacity)
             let count = Int(buffer.frameLength)
-            guard count > 0, let samples = buffer.floatChannelData?[0] else { break }
-            for i in 0..<count {
-                samples[i] = limit(filter.process(samples[i]) * gain)
+            guard count > 0, let samples = buffer.floatChannelData?[0] else {
+                throw CocoaError(.fileReadCorruptFile)
+            }
+            for start in stride(from: 0, to: count, by: window) {
+                let index = firstWindow + start / window
+                let end = min(start + window, count)
+                var gain = gains[index]
+                let step = (gains[index + 1] - gain) / Float(end - start)
+                for i in start..<end {
+                    samples[i] = limit(filter.process(samples[i]) * gain)
+                    gain += step
+                }
             }
             try output.write(from: buffer)
         }

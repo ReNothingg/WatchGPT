@@ -72,10 +72,9 @@ enum Transcriber {
     """
 
     static let whisperPrompt = """
-    The speaker is whispering very quietly in a silent room, close to the microphone. \
-    Listen carefully and transcribe the whispered words exactly. \
-    Do not invent words or add phrases that were not spoken.
-    """ + " " + prompt
+    Transcribe the whispered words in their original language with normal punctuation. \
+    Keep dictated formulas in compact mathematical notation. Omit unintelligible sounds.
+    """
 
     struct Audio: Sendable {
         var data: Data
@@ -103,7 +102,7 @@ enum Transcriber {
         )
         let chosenModel = whisper ? TranscribeModel.best : model
         var chosenPrompt = whisper ? whisperPrompt : prompt
-        if let context, !context.isEmpty {
+        if !whisper, let context, !context.isEmpty {
             chosenPrompt += "\n\nRecent conversation, for context only (do not transcribe it):\n" + context
         }
 

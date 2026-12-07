@@ -60,7 +60,7 @@ private struct PauseButton: View {
     var body: some View {
         Button {
             store.toggleVoicePause()
-            WKHaptics.click()
+            if !recorder.isWhisper { WKHaptics.click() }
         } label: {
             Image(systemName: recorder.isPaused ? "mic.fill" : "pause.fill")
                 .foregroundStyle(.white)

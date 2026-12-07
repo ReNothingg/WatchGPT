@@ -29,6 +29,7 @@
       }
     },
     "–" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -121,6 +122,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ · %@"
+          }
+        }
+      }
+    },
+    "%@ / %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ / %2$@"
           }
         }
       }
@@ -249,6 +260,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld"
+          }
+        }
+      }
+    },
+    "%lld / %lld" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld / %2$lld"
           }
         }
       }
@@ -2204,6 +2226,17 @@
         }
       }
     },
+    "Дальше" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next"
+          }
+        }
+      }
+    },
     "Данные" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -2217,6 +2250,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Данные"
+          }
+        }
+      }
+    },
+    "Данные о лимитах недоступны" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usage limits are unavailable"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Данные о лимитах недоступны"
           }
         }
       }
@@ -3967,6 +4016,16 @@
         }
       }
     },
+    "Назад" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back"
+          }
+        }
+      }
+    },
     "Название" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -4137,7 +4196,6 @@
       }
     },
     "Не удалось загрузить фото" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4796,6 +4854,22 @@
         }
       }
     },
+    "Осталось %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ left"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Осталось %@"
+          }
+        }
+      }
+    },
     "Остановить" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -5179,6 +5253,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Открыть на iPhone"
+          }
+        }
+      }
+    },
+    "Открыть решение" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open solution"
+          }
+        }
+      }
+    },
+    "Открыть фото" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open photo"
           }
         }
       }
@@ -6655,6 +6751,28 @@
         }
       }
     },
+    "Решение" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solution"
+          }
+        }
+      }
+    },
+    "Реши фото" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solve photo"
+          }
+        }
+      }
+    },
     "Рисую изображение" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -7443,6 +7561,17 @@
         }
       }
     },
+    "Страница %lld из %lld" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Page %1$lld of %2$lld"
+          }
+        }
+      }
+    },
     "Так будет выглядеть ответ." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -7558,6 +7687,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Точная"
+          }
+        }
+      }
+    },
+    "Убрать фото" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove photo"
           }
         }
       }
@@ -7901,6 +8041,17 @@
         }
       }
     },
+    "фотографии, которые вы прикрепляете к вопросам" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "photos you attach to questions"
+          }
+        }
+      }
+    },
     "Чат WatchGPT" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -8016,6 +8167,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Что спросить у ChatGPT?"
+          }
+        }
+      }
+    },
+    "Шаг %lld из %lld" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Step %1$lld of %2$lld"
           }
         }
       }

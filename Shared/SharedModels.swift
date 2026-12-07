@@ -5,6 +5,12 @@ struct UsageWindow: Codable, Equatable, Sendable {
     var windowMinutes: Int?
     var resetAt: Date?
 
+    var isWeekly: Bool {
+        guard let windowMinutes else { return false }
+        let week = 7 * 24 * 60
+        return (week - 60...week + 60).contains(windowMinutes)
+    }
+
     func remainingPercent(at date: Date = .now) -> Double {
         if let resetAt, date >= resetAt { return 100 }
         return min(100, max(0, 100 - usedPercent))
@@ -12,7 +18,7 @@ struct UsageWindow: Codable, Equatable, Sendable {
 
     var shortLabel: String {
         guard let m = windowMinutes, m > 0 else { return String(localized: "лимит") }
-        if m >= 7 * 24 * 60 - 60 { return String(localized: "нед") }
+        if isWeekly { return String(localized: "нед") }
         if m >= 24 * 60 { return String(localized: "\(Int((Double(m) / 1440).rounded()))д") }
         if m >= 60 { return String(localized: "\(Int((Double(m) / 60).rounded()))ч") }
         return String(localized: "\(m)м")
@@ -20,7 +26,8 @@ struct UsageWindow: Codable, Equatable, Sendable {
 
     var longLabel: String {
         guard let m = windowMinutes, m > 0 else { return String(localized: "Лимит") }
-        if m >= 7 * 24 * 60 - 60 { return String(localized: "Неделя") }
+        if isWeekly { return String(localized: "Неделя") }
+        if m >= 24 * 60 { return shortLabel }
         if m >= 60 { return String(localized: "\(Int((Double(m) / 60).rounded())) часов") }
         return String(localized: "\(m) минут")
     }
@@ -33,8 +40,10 @@ struct UsageSnapshot: Codable, Equatable, Sendable {
     var limitReached: Bool = false
     var updatedAt: Date = .now
 
+    var windows: [UsageWindow] { [primary, secondary].compactMap { $0 } }
+
     func tightest(at date: Date = .now) -> UsageWindow? {
-        [primary, secondary].compactMap { $0 }.min { $0.remainingPercent(at: date) < $1.remainingPercent(at: date) }
+        windows.min { $0.remainingPercent(at: date) < $1.remainingPercent(at: date) }
     }
 
     var ignoringTimestamp: UsageSnapshot {
@@ -55,22 +64,49 @@ struct UsageSnapshot: Codable, Equatable, Sendable {
         return UsageSnapshot(primary: normalized(primary), secondary: normalized(secondary), updatedAt: .distantPast)
     }
 
+    func resolved(fallbackPlan: String?) -> UsageSnapshot {
+        var copy = self
+        copy.planType = planIdentifier == nil ? fallbackPlan : planType
+        if copy.proPlanLabel != nil {
+            copy.secondary = [secondary, primary].compactMap { $0 }.first(where: \.isWeekly)
+            copy.primary = nil
+        }
+        return copy
+    }
+
     func merged(with newer: UsageSnapshot) -> UsageSnapshot {
-        UsageSnapshot(
-            primary: newer.primary ?? primary,
-            secondary: newer.secondary ?? secondary,
-            planType: newer.planType ?? planType,
-            limitReached: newer.limitReached,
-            updatedAt: newer.updatedAt
-        )
+        var next = newer.resolved(fallbackPlan: planType)
+        guard planIdentifier == nil || next.planIdentifier == planIdentifier else { return next }
+        let previous = resolved(fallbackPlan: next.planType)
+        if next.windows.isEmpty { return previous }
+        next.primary = next.primary ?? previous.primary
+        next.secondary = next.secondary ?? previous.secondary
+        return next
+    }
+
+    private var planIdentifier: String? {
+        guard let id = planType?.lowercased().filter({ $0.isLetter || $0.isNumber }),
+              !id.isEmpty, id != "unknown" else { return nil }
+        return id
+    }
+
+    private var proPlanLabel: String? {
+        switch planIdentifier {
+        case "pro": return "Pro"
+        case "prolite": return "Pro Lite"
+        case "promax": return "Pro Max"
+        case "pro100": return "Pro 100"
+        case "pro200": return "Pro 200"
+        case "pro500": return "Pro 500"
+        default: return nil
+        }
     }
 
     var planLabel: String? {
+        if let proPlanLabel { return proPlanLabel }
         guard let p = planType?.lowercased(), !p.isEmpty else { return nil }
         switch p {
         case "plus": return "Plus"
-        case "pro": return "Pro"
-        case "prolite", "pro_lite": return "Pro Lite"
         case "team": return "Team"
         case "business": return "Business"
         case "enterprise": return "Enterprise"

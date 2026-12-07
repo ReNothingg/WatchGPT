@@ -1,37 +1,34 @@
 import SwiftUI
 
 struct UsageRing: View {
-    var remaining: Double?
-    var lineWidth: CGFloat = 3
-    var showsText = true
-    var textSize: CGFloat = 11
-    var showsPercentSign = false
+    let remaining: Double
+    private let lineWidth: CGFloat = 5
 
     var body: some View {
-        let value = remaining ?? 0
-        let color = remaining.map(Theme.usageColor) ?? .gray
+        let color = Theme.usageColor(remaining)
         ZStack {
-            Circle().stroke(color.opacity(0.25), lineWidth: lineWidth)
-            Circle()
-                .trim(from: 0, to: max(0.001, value / 100))
-                .stroke(color, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
-                .rotationEffect(.degrees(-90))
-            if showsText {
-                label
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)
-                    .monospacedDigit()
-                    .padding(lineWidth + 1)
+            Circle().strokeBorder(color.opacity(0.22), lineWidth: lineWidth)
+            if remaining > 0 {
+                Circle()
+                    .inset(by: lineWidth / 2)
+                    .trim(from: 0, to: remaining / 100)
+                    .stroke(color, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
             }
+            label
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .monospacedDigit()
+                .padding(lineWidth + 1)
         }
-        .animation(.easeInOut, value: value)
+        .foregroundStyle(color)
+        .animation(.easeInOut, value: remaining)
     }
 
     private var label: Text {
-        let font = Font.system(size: textSize, weight: .semibold, design: .rounded)
-        guard let remaining else { return Text("–").font(font) }
-        let number = Text("\(Int(remaining.rounded()))").font(font)
-        guard showsPercentSign else { return number }
-        return number + Text("%").font(.system(size: textSize * 0.7, weight: .semibold, design: .rounded))
+        Text("\(Int(remaining.rounded()))")
+            .font(.system(size: 24, weight: .semibold, design: .rounded))
+        + Text("%")
+            .font(.system(size: 17, weight: .semibold, design: .rounded))
     }
 }

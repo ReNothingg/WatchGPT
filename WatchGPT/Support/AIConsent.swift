@@ -36,12 +36,14 @@ final class AIConsent {
             case .openAI:
                 return [
                     String(localized: "текст ваших вопросов и предыдущие сообщения открытого чата"),
+                    String(localized: "фотографии, которые вы прикрепляете к вопросам"),
                     String(localized: "записи голоса, если для распознавания выбран ChatGPT или OpenAI"),
                     String(localized: "токен входа в ваш аккаунт ChatGPT"),
                 ]
             case .anthropic:
                 return [
                     String(localized: "текст ваших вопросов и предыдущие сообщения открытого чата"),
+                    String(localized: "фотографии, которые вы прикрепляете к вопросам"),
                     String(localized: "ваш API-ключ Anthropic"),
                 ]
             }

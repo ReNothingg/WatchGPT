@@ -60,11 +60,15 @@ struct ChatView: View {
             }
             if store.messages.isEmpty {
                 ToolbarItem(placement: .topBarTrailing) {
-                    NavigationLink(value: Route.quickPrompts) {
-                        Image(systemName: "text.bubble")
-                            .foregroundStyle(.white)
+                    if store.pendingImages.isEmpty {
+                        NavigationLink(value: Route.quickPrompts) {
+                            Image(systemName: "text.bubble")
+                                .foregroundStyle(.white)
+                        }
+                        .accessibilityLabel("Быстрые вопросы")
+                    } else {
+                        PhotoSolveButton()
                     }
-                    .accessibilityLabel("Быстрые вопросы")
                 }
             } else if store.isBusy {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -110,10 +114,14 @@ struct ChatView: View {
             case .places: PlacesView()
             case .privacy: PrivacyView()
             case let .gptChat(id, title): GPTChatView(chatID: id, title: title)
+            case let .attachment(source): AttachmentViewer(source: source)
             }
         }
         .fullScreenCover(isPresented: Bindable(store).isVoiceSheetPresented) {
             RecordView()
+        }
+        .sheet(item: Bindable(store).presentedSolution) { solution in
+            PhotoSolutionView(solution: solution, fontScale: store.answerFontScale)
         }
         .handoffActivity(
             isActive: store.codeHandoff != nil || (store.handoff && store.path.isEmpty && !store.isBusy && store.lastAnswer != nil),
@@ -136,7 +144,7 @@ struct ChatView: View {
     private var chatActions: some View {
         HStack(spacing: 14) {
             if photoOnRight {
-                Color.clear.frame(width: 32, height: 32)
+                photoSolveSlot
             } else {
                 PhotoAttachButton(size: 32)
             }
@@ -144,8 +152,16 @@ struct ChatView: View {
             if photoOnRight {
                 PhotoAttachButton(size: 32)
             } else {
-                Color.clear.frame(width: 32, height: 32)
+                photoSolveSlot
             }
+        }
+    }
+
+    @ViewBuilder private var photoSolveSlot: some View {
+        if store.pendingImages.isEmpty {
+            Color.clear.frame(width: 32, height: 32)
+        } else {
+            PhotoSolveButton()
         }
     }
 

@@ -88,6 +88,7 @@ struct ChatMessage: Codable, Identifiable, Equatable, Sendable {
     var versions: [[ChatMessage]]?
     var versionIndex: Int?
     var images: [String]?
+    var photoSolution: Bool?
     var stop: StopNote?
     var sources: [Source]?
     var reasoning: String?

@@ -28,11 +28,13 @@ WatchGPT — приложение для Apple Watch, которое перед�
 
 **OpenAI (ChatGPT)** получает:
 - текст ваших вопросов и предыдущие сообщения открытого чата;
+- фотографии, прикреплённые к этим вопросам;
 - записи голоса, если для распознавания выбран ChatGPT или OpenAI API;
 - токен входа в ваш аккаунт ChatGPT или ваш API-ключ OpenAI.
 
 **Anthropic (Claude)**, только если вы добавили ключ и включили режим Claude, получает:
 - текст ваших вопросов и предыдущие сообщения открытого чата;
+- фотографии, прикреплённые к этим вопросам;
 - ваш API-ключ Anthropic.
 
 Данные уходят напрямую с часов по HTTPS. Дальше их обрабатывают OpenAI и Anthropic по своим правилам:
@@ -74,7 +76,7 @@ Effective date: November 6, 2026.
 **On the watch:** chats, settings, saved places, a diagnostics log, and (in Keychain) your ChatGPT sign-in
 token and OpenAI/Anthropic API keys.
 
-**Shared with third-party AI, only after your explicit consent per service:** your questions, previous
+**Shared with third-party AI, only after your explicit consent per service:** your questions, attached photos, previous
 messages of the open chat, voice recordings (if OpenAI/ChatGPT transcription is selected) and your
 credentials are sent directly from the watch over HTTPS to OpenAI and, if you enable Claude mode, to
 Anthropic. They process it under the

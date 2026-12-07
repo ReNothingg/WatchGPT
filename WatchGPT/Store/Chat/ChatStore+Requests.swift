@@ -12,7 +12,7 @@ extension ChatStore {
             webSearch: webSearch,
             verbosity: model.supportsVerbosity ? verbosity : nil,
             fast: fastMode && model.supportsFast == true,
-            instructions: instructions(assistant: "ChatGPT"),
+            instructions: instructions(assistant: "ChatGPT") + solutionInstructions,
             context: requestContext(),
             conversationID: conversationID
         )
@@ -26,9 +26,17 @@ extension ChatStore {
             thinking: model.thinking == true,
             webSearch: webSearch,
             fast: fastMode && model.supportsFast == true,
-            instructions: instructions(assistant: "Claude"),
+            instructions: instructions(assistant: "Claude") + solutionInstructions,
             context: requestContext()
         )
+    }
+
+    private var solutionInstructions: String {
+        guard messages.last(where: { $0.role == .user })?.photoSolution == true else { return "" }
+        return """
+
+        For this photo, solve the problem shown. If it is illegible or contains multiple tasks, ask a short clarification instead of guessing. Put only the final result first, with units or all roots if needed. Put `---` alone on its own line before each solution step. Use one short independent step per section, no headings or numbering. Prefer 2–5 steps and keep each formula narrow enough for a watch display. Keep the final result and sections in the language of the task if you can identify it.
+        """
     }
 
     func requestEffort(_ model: ModelOption, selected: String) -> String? {

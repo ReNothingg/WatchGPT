@@ -16,7 +16,7 @@ extension ChatStore {
                     self.recorder.cancel()
                     return
                 }
-                WKInterfaceDevice.current().play(.start)
+                if !self.recorder.isWhisper { WKInterfaceDevice.current().play(.start) }
             } catch {
                 guard !Task.isCancelled, !(error is CancellationError) else { return }
                 DiagnosticsLog.shared.record(.voice, error)
@@ -32,7 +32,7 @@ extension ChatStore {
                 guard let self else { return }
                 do {
                     try await self.recorder.resume()
-                    WKInterfaceDevice.current().play(.start)
+                    if !self.recorder.isWhisper { WKInterfaceDevice.current().play(.start) }
                 } catch {
                     self.failVoice(Self.describe(error))
                 }
@@ -49,8 +49,11 @@ extension ChatStore {
         voiceTask = Task { [weak self] in
             guard let self else { return }
             let url = await self.recorder.stop()
+            guard !Task.isCancelled, self.voicePhase == .recording else {
+                if let url { try? FileManager.default.removeItem(at: url) }
+                return
+            }
             self.isFinishingVoice = false
-            guard !Task.isCancelled, self.voicePhase == .recording else { return }
             guard let url else {
                 self.failVoice(String(localized: "Слишком короткая запись. Нажмите и говорите."))
                 return
@@ -163,14 +166,17 @@ extension ChatStore {
     }
 
     func transcribePending() {
-        guard let url = pendingRecording else { return }
+        guard let url = pendingRecording, voicePhase != .transcribing else { return }
         voicePhase = .transcribing
         voiceTask = Task { [weak self] in
             guard let self else { return }
             var file = url
             if AudioBoost.needsBoost(file) {
                 file = await AudioBoost.prepare(file)
-                guard !Task.isCancelled else { return }
+                guard !Task.isCancelled else {
+                    if file != url { try? FileManager.default.removeItem(at: file) }
+                    return
+                }
                 self.pendingRecording = file
             }
             self.keepLastRecording(file)
@@ -180,7 +186,7 @@ extension ChatStore {
                     engine: self.voiceEngine,
                     model: self.transcribeModel,
                     language: self.voiceLanguage,
-                    whisper: self.whisperMode,
+                    whisper: self.recorder.isWhisper,
                     context: self.voiceContext,
                     auth: self.auth
                 )

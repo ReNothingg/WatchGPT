@@ -53,9 +53,9 @@ enum Attachments {
         }
     }
 
-    static func prune(keeping names: Set<String>) {
-        guard let files = try? FileManager.default.contentsOfDirectory(atPath: directory.path()) else { return }
-        remove(files.filter { !names.contains($0) })
+    static func unused(keeping names: Set<String>) -> [String] {
+        let files = (try? FileManager.default.contentsOfDirectory(atPath: directory.path())) ?? []
+        return files.filter { !names.contains($0) }
     }
 
     private static func scaled(_ source: CGImageSource, maxPixels: Int) -> CGImage? {

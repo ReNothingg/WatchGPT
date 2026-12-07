@@ -9,12 +9,9 @@ struct MarkdownText: View {
 
     var body: some View {
         let base = UIFont.preferredFont(forTextStyle: uiStyle).pointSize
-        if scale == 1 {
-            MathRichText(text: text, fontSize: base, font: .system(style), live: live)
-        } else {
-            let size = (base * scale).rounded()
-            MathRichText(text: text, fontSize: size, font: .system(size: size), live: live)
-        }
+        let size = scale == 1 ? base : (base * scale).rounded()
+        MathRichText(text: text, fontSize: size, font: scale == 1 ? .system(style) : .system(size: size), live: live)
+            .tint(Theme.link)
     }
 
     private var uiStyle: UIFont.TextStyle {

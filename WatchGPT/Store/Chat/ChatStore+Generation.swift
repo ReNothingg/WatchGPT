@@ -158,6 +158,10 @@ extension ChatStore {
                     widgetAnswer = makeWidgetAnswer(replyID: replyID, chatID: chatID) ?? widgetAnswer
                     await notifyAnswerReady(replyID: replyID, chatID: chatID)
                     if autoSpeak && !siriRequest { speaker.speak(text(of: replyID)) }
+                    if conversationID == chatID, path.isEmpty,
+                       let reply = messages.last, reply.id == replyID, reply.stop == nil {
+                        presentedSolution = PhotoSolution(message: reply)
+                    }
                 }
                 return
             } catch where !useClaude && !didFixEffort && text(of: replyID).isEmpty && fixUnsupportedEffort(error) {

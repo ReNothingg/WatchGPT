@@ -143,6 +143,9 @@
 		C0FFEE000000000000000007 /* AIConsent.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE000000000000000006 /* AIConsent.swift */; };
 		C0FFEE000000000000000009 /* PrivacyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE000000000000000008 /* PrivacyView.swift */; };
 		C0FFEE00000000000000000B /* ConsentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE00000000000000000A /* ConsentView.swift */; };
+		0498A5FF5F51AD655361490D = {isa = PBXBuildFile; fileRef = 6DD35AD5F90F8FF4EED4D20B; };
+		C118A959675650D20910E95E = {isa = PBXBuildFile; fileRef = A2DFA0571A835E8B4737DD33; };
+		CBFCB9268DF760F080F6BE22 = {isa = PBXBuildFile; fileRef = A1C7E5D7FCEE4741626ACA5F; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -307,6 +310,9 @@
 		C0FFEE000000000000000006 /* AIConsent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIConsent.swift; sourceTree = "<group>"; };
 		C0FFEE000000000000000008 /* PrivacyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivacyView.swift; sourceTree = "<group>"; };
 		C0FFEE00000000000000000A /* ConsentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConsentView.swift; sourceTree = "<group>"; };
+		6DD35AD5F90F8FF4EED4D20B = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoSolution.swift; sourceTree = "<group>"; };
+		A2DFA0571A835E8B4737DD33 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoSolutionView.swift; sourceTree = "<group>"; };
+		A1C7E5D7FCEE4741626ACA5F = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttachmentViewer.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -420,6 +426,8 @@
 				7EA704BAC9E70039E5C4F5E0 /* VoiceEditBubble.swift */,
 				17AA0734B2DCE3B5E06EDEE8 /* RefineBar.swift */,
 				4C5BF9CF6D6CE80EFA22B6A3 /* AnswerExtras.swift */,
+				A2DFA0571A835E8B4737DD33,
+				A1C7E5D7FCEE4741626ACA5F,
 			);
 			path = Chat;
 			sourceTree = "<group>";
@@ -626,6 +634,7 @@
 				E7C1A0DE00000000000000C2 /* ClientVersion.swift */,
 				49C9C6E115012AD1A9E6BB68 /* ChatModels.swift */,
 				52FD0B41AFC1595E96E1DFAB /* History */,
+				6DD35AD5F90F8FF4EED4D20B,
 			);
 			path = API;
 			sourceTree = "<group>";
@@ -906,6 +915,9 @@
 				B60C7F69B8FAC56865CE8C42 /* Theme.swift in Sources */,
 				DDAC50715972EAB421759B4A /* Transcriber.swift in Sources */,
 				BDA1D48A63A77F87933F9B95 /* WatchGPTApp.swift in Sources */,
+				0498A5FF5F51AD655361490D,
+				C118A959675650D20910E95E,
+				CBFCB9268DF760F080F6BE22,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

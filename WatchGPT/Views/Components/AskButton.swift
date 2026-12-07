@@ -116,9 +116,9 @@ struct UsageArc: View {
             let ring = Circle().inset(by: lineWidth / 2)
             ZStack {
                 ring.stroke(Theme.track.opacity(0.55), lineWidth: lineWidth)
-                if let left {
+                if let left, left > 0 {
                     ring
-                        .trim(from: 0, to: filled ? max(0.004, left / 100) : 0)
+                        .trim(from: 0, to: filled ? left / 100 : 0)
                         .stroke(color, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
                         .rotationEffect(.degrees(-90))
                         .shadow(color: color.opacity(left < 20 ? 0.6 : 0.3), radius: lineWidth * 1.2)
@@ -135,7 +135,8 @@ struct UsageArc: View {
     }
 
     static func label(_ usage: UsageSnapshot?) -> String {
-        guard let left = usage?.tightest()?.remainingPercent() else { return String(localized: "Лимиты загружаются") }
+        guard let usage else { return String(localized: "Лимиты загружаются") }
+        guard let left = usage.tightest()?.remainingPercent() else { return String(localized: "Данные о лимитах недоступны") }
         return String(localized: "Лимиты, осталось \(Theme.percent(left))")
     }
 }
@@ -145,34 +146,43 @@ private struct UsageBadge: View {
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 60)) { context in
-            if let window = store.usage?.tightest(at: context.date) {
-                let left = window.remainingPercent(at: context.date)
-                let color = Theme.usageColor(left)
+            if let windows = store.usage?.windows, !windows.isEmpty {
                 NavigationLink(value: Route.usage) {
-                    HStack(spacing: 2) {
-                        Text("\(Int(left.rounded()))")
-                            .font(.system(size: 10, weight: .bold, design: .rounded).monospacedDigit())
-                        + Text("%")
-                            .font(.system(size: 7, weight: .bold, design: .rounded))
-                        Text(window.shortLabel)
-                            .font(.system(size: 8, weight: .semibold, design: .rounded))
-                            .foregroundStyle(Theme.secondaryText)
+                    HStack(spacing: 4) {
+                        ForEach(Array(windows.enumerated()), id: \.offset) { index, window in
+                            if index > 0 {
+                                Capsule()
+                                    .fill(Theme.track)
+                                    .frame(width: 1, height: 9)
+                            }
+                            let left = window.remainingPercent(at: context.date)
+                            HStack(spacing: 2) {
+                                Text(Theme.percent(left))
+                                    .font(.system(size: 10, weight: .bold, design: .rounded).monospacedDigit())
+                                    .foregroundStyle(Theme.usageColor(left))
+                                    .contentTransition(.numericText(value: left))
+                                Text(window.shortLabel)
+                                    .font(.system(size: 8, weight: .semibold, design: .rounded))
+                                    .foregroundStyle(Theme.secondaryText)
+                            }
+                            .animation(.smooth, value: left)
+                        }
                     }
-                    .foregroundStyle(left < 50 ? color : .white)
                     .lineLimit(1)
                     .padding(.horizontal, 6)
-                    .frame(height: 16)
+                    .frame(height: 18)
                     .background(Capsule().fill(Color.black))
-                    .overlay(Capsule().strokeBorder(color.opacity(0.55), lineWidth: 1))
+                    .overlay(Capsule().strokeBorder(Theme.track, lineWidth: 1))
+                    .fixedSize()
                     .contentShape(Capsule().inset(by: -6))
                 }
                 .buttonStyle(PressableStyle())
-                .contentTransition(.numericText(value: left))
-                .animation(.smooth, value: left)
+                .accessibilityLabel(windows.map { window in
+                    String(localized: "\(window.longLabel): осталось \(Theme.percent(window.remainingPercent(at: context.date)))")
+                }.joined(separator: ", "))
                 .transition(.scale(scale: 0.6).combined(with: .opacity))
             }
         }
-        .accessibilityLabel(UsageArc.label(store.usage))
     }
 }
 

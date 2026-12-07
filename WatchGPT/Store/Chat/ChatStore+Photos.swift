@@ -63,7 +63,7 @@ extension ChatStore {
         for chat in chats {
             for message in chat.messages { keep.formUnion(message.allImages) }
         }
-        let names = keep
-        Task.detached(priority: .utility) { Attachments.prune(keeping: names) }
+        let unused = Attachments.unused(keeping: keep)
+        Task.detached(priority: .utility) { Attachments.remove(unused) }
     }
 }

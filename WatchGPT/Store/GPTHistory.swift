@@ -147,13 +147,15 @@ final class GPTHistory {
         pictures.object(forKey: image.pointer as NSString)
     }
 
-    func image(_ image: RemoteImage, conversationID: String) async throws -> UIImage {
-        if let cached = cachedImage(image) { return cached }
+    func image(_ image: RemoteImage, conversationID: String, maxPixel: Int = 720) async throws -> UIImage {
+        let key = maxPixel == 720 ? image.pointer : "\(maxPixel):\(image.pointer)"
+        if let cached = pictures.object(forKey: key as NSString) { return cached }
         let data = try await withClient { try await $0.imageData(pointer: image.pointer, conversationID: conversationID) }
-        let decoded = await Task.detached(priority: .userInitiated) { Self.thumbnail(data, maxPixel: 720) }.value
+        let decoded = await Task.detached(priority: .userInitiated) { Self.thumbnail(data, maxPixel: maxPixel) }.value
+        try Task.checkCancellation()
         guard let decoded else { throw ChatGPTClient.HistoryError.unreadable }
         let picture = UIImage(cgImage: decoded)
-        pictures.setObject(picture, forKey: image.pointer as NSString, cost: decoded.bytesPerRow * decoded.height)
+        pictures.setObject(picture, forKey: key as NSString, cost: decoded.bytesPerRow * decoded.height)
         return picture
     }
 

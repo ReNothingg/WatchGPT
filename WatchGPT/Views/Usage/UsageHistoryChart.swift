@@ -3,10 +3,10 @@ import SwiftUI
 
 struct UsageHistoryChart: View {
     let days: [UsageDay]
-    let weekly: Bool
-    let windowLabel: String
+    let showsSecondary: Bool
+    let window: UsageWindow
 
-    private func value(_ day: UsageDay) -> Double { weekly ? day.secondary : day.primary }
+    private func value(_ day: UsageDay) -> Double { showsSecondary ? day.secondary : day.primary }
 
     var body: some View {
         let total = days.reduce(0) { $0 + value($1) }
@@ -16,11 +16,15 @@ struct UsageHistoryChart: View {
             HStack(alignment: .firstTextBaseline) {
                 Text("Расход по дням")
                     .font(.caption2.weight(.semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
                 Spacer(minLength: 4)
                 Text("сегодня \(Theme.percent(today))")
                     .font(.caption2)
                     .foregroundStyle(Theme.accent)
                     .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
             }
             Chart(days) { day in
                 BarMark(
@@ -49,7 +53,7 @@ struct UsageHistoryChart: View {
             }
             .frame(height: 70)
             Text(total > 0
-                 ? "За 7 дней \(Theme.percent(total)) · \(weekly ? String(localized: "доля недельного лимита") : String(localized: "доля окна «\(windowLabel)»"))"
+                 ? "За 7 дней \(Theme.percent(total)) · \(window.isWeekly ? String(localized: "доля недельного лимита") : String(localized: "доля окна «\(window.longLabel)»"))"
                  : "Пока нет данных: расход копится, пока приложение получает лимиты.")
                 .font(.caption2)
                 .foregroundStyle(Theme.secondaryText)

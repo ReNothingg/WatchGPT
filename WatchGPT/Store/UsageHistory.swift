@@ -45,8 +45,8 @@ final class UsageHistory {
     func record(_ snapshot: UsageSnapshot, at date: Date = .now) {
         let primary = snapshot.primary.map { Self.spent(since: primaryMark, now: $0) } ?? 0
         let secondary = snapshot.secondary.map { Self.spent(since: secondaryMark, now: $0) } ?? 0
-        let newPrimary = snapshot.primary.map { Mark(used: $0.usedPercent, resetAt: $0.resetAt) } ?? primaryMark
-        let newSecondary = snapshot.secondary.map { Mark(used: $0.usedPercent, resetAt: $0.resetAt) } ?? secondaryMark
+        let newPrimary = snapshot.primary.map { Mark(used: $0.usedPercent, resetAt: $0.resetAt) }
+        let newSecondary = snapshot.secondary.map { Mark(used: $0.usedPercent, resetAt: $0.resetAt) }
         let marksChanged = newPrimary != primaryMark || newSecondary != secondaryMark
         primaryMark = newPrimary
         secondaryMark = newSecondary

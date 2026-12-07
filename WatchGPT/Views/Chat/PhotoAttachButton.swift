@@ -45,6 +45,26 @@ struct PhotoAttachButton: View {
     }
 }
 
+struct PhotoSolveButton: View {
+    @Environment(ChatStore.self) private var store
+
+    var body: some View {
+        Button {
+            WKHaptics.click()
+            store.solvePendingPhotos()
+        } label: {
+            Image(systemName: "sparkles")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(Theme.onAccent)
+                .frame(width: 32, height: 32)
+                .background(Theme.accent, in: Circle())
+        }
+        .buttonStyle(PressableStyle())
+        .disabled(store.isBusy)
+        .accessibilityLabel("Реши фото")
+    }
+}
+
 struct PhotoStack: View {
     let names: [String]
     let size: CGFloat
@@ -129,12 +149,14 @@ struct AttachmentStrip: View {
     var body: some View {
         HStack(spacing: 4) {
             ForEach(names, id: \.self) { name in
-                AttachmentImage(name: name, pixels: 180)
-                    .frame(width: names.count == 1 ? 72 : 44, height: names.count == 1 ? 72 : 44)
-                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                NavigationLink(value: Route.attachment(.local(name))) {
+                    AttachmentImage(name: name, pixels: 180)
+                        .frame(width: names.count == 1 ? 72 : 44, height: names.count == 1 ? 72 : 44)
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                }
+                .buttonStyle(PressableStyle())
+                .accessibilityLabel("Открыть фото")
             }
         }
-        .accessibilityElement()
-        .accessibilityLabel(names.count == 1 ? "Фото" : "Фото: \(names.count)")
     }
 }

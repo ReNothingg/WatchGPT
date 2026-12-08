@@ -7,6 +7,7 @@ extension ChatStore {
         speaker.stop()
         playback.stop()
         pendingRecording = nil
+        submittedVoiceEffort = nil
         voicePhase = .recording
         voiceTask = Task { [weak self] in
             guard let self else { return }
@@ -45,6 +46,10 @@ extension ChatStore {
 
     func finishVoice() {
         guard voicePhase == .recording, recorder.isActive, !isFinishingVoice else { return }
+        if editingMessageID == nil {
+            let model = selectedModel
+            submittedVoiceEffort = requestEffort(model, selected: effort) ?? model.efforts.first
+        }
         isFinishingVoice = true
         voiceTask = Task { [weak self] in
             guard let self else { return }
@@ -79,6 +84,7 @@ extension ChatStore {
         isFinishingVoice = false
         if recorder.isActive { recorder.cancel() }
         pendingRecording = nil
+        submittedVoiceEffort = nil
         voicePrompt = nil
         editingMessageID = nil
         voicePhase = .idle
@@ -95,15 +101,16 @@ extension ChatStore {
     func sendFromFallback(_ text: String) {
         let message = withVoicePrompt(text)
         let editID = editingMessageID
+        let reasoningEffort = submittedVoiceEffort
         cancelVoice()
-        deliver(message, editing: editID)
+        deliver(message, editing: editID, reasoningEffort: reasoningEffort)
     }
 
-    func deliver(_ text: String, editing id: UUID?) {
+    func deliver(_ text: String, editing id: UUID?, reasoningEffort: String?) {
         if let id {
             edit(id, to: text)
         } else {
-            send(text)
+            send(text, reasoningEffort: reasoningEffort)
         }
     }
 
@@ -197,9 +204,11 @@ extension ChatStore {
                 self.voiceFailures = 0
                 let message = self.withVoicePrompt(result.text)
                 let editID = self.editingMessageID
+                let reasoningEffort = self.submittedVoiceEffort
+                self.submittedVoiceEffort = nil
                 self.editingMessageID = nil
                 self.voicePhase = .idle
-                self.deliver(message, editing: editID)
+                self.deliver(message, editing: editID, reasoningEffort: reasoningEffort)
             } catch {
                 guard !Task.isCancelled else { return }
                 DiagnosticsLog.shared.record(.voice, error)

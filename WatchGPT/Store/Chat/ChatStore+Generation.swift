@@ -2,7 +2,7 @@ import Foundation
 import WatchKit
 
 extension ChatStore {
-    func generate(replyID: UUID) async {
+    func generate(replyID: UUID, reasoningEffort: String?) async {
         var didRetryAuth = false
         var didFixEffort = false
         var didUpgradeClient = false
@@ -34,10 +34,10 @@ extension ChatStore {
                 let stream: AsyncThrowingStream<ChatGPTClient.StreamEvent, Error>
                 if useClaude {
                     guard let key = auth.claudeKey?.key else { throw AnthropicClient.APIError.noKey }
-                    stream = AnthropicClient(apiKey: key).stream(messages: history, options: claudeOptions())
+                    stream = AnthropicClient(apiKey: key).stream(messages: history, options: claudeOptions(reasoningEffort: reasoningEffort))
                 } else {
                     let tokens = try await auth.validTokens()
-                    stream = ChatGPTClient(tokens: tokens).stream(messages: history, options: requestOptions())
+                    stream = ChatGPTClient(tokens: tokens).stream(messages: history, options: requestOptions(reasoningEffort: didFixEffort ? nil : reasoningEffort))
                 }
 
                 var pending = ""

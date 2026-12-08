@@ -126,16 +126,6 @@
         }
       }
     },
-    "%@ / %@" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ / %2$@"
-          }
-        }
-      }
-    },
     "%@ Запасной вариант через OpenAI API недоступен: у аккаунта нет API-организации." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1884,6 +1874,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Вопросы уходят в Claude вместо ChatGPT. Голос, история и лимиты ChatGPT остаются как были."
+          }
+        }
+      }
+    },
+    "Время записи" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recording duration"
           }
         }
       }
@@ -4017,6 +4018,7 @@
       }
     },
     "Назад" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {

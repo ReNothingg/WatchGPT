@@ -2,9 +2,9 @@ import Foundation
 import WatchKit
 
 extension ChatStore {
-    func send(_ raw: String) {
+    func send(_ raw: String, reasoningEffort: String? = nil) {
         didAutoResume = false
-        submit(raw, images: canSubmit(raw) ? takePendingImages() : nil)
+        submit(raw, images: canSubmit(raw) ? takePendingImages() : nil, reasoningEffort: reasoningEffort)
     }
 
     func solvePendingPhotos() {
@@ -54,7 +54,7 @@ extension ChatStore {
         !isBusy && messages.last.map { $0.role == .assistant && !$0.isError && !$0.text.isEmpty && $0.text != Self.reportedPlaceholder } == true
     }
 
-    func submit(_ raw: String, refine: ChatMessage.Refinement? = nil, versions: [[ChatMessage]]? = nil, versionIndex: Int? = nil, images: [String]? = nil, photoSolution: Bool? = nil) {
+    func submit(_ raw: String, refine: ChatMessage.Refinement? = nil, versions: [[ChatMessage]]? = nil, versionIndex: Int? = nil, images: [String]? = nil, photoSolution: Bool? = nil, reasoningEffort: String? = nil) {
         let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard canSubmit(text) else { return }
         speaker.stop()
@@ -84,7 +84,7 @@ extension ChatStore {
         if answerNotifications, !siriRequest { AnswerNotifier.prepare() }
 
         sendTask = Task { [weak self] in
-            await self?.generate(replyID: reply.id)
+            await self?.generate(replyID: reply.id, reasoningEffort: reasoningEffort)
         }
     }
 

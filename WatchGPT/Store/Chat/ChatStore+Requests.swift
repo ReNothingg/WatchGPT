@@ -1,14 +1,14 @@
 import Foundation
 
 extension ChatStore {
-    func requestOptions() -> ChatGPTClient.Options {
+    func requestOptions(reasoningEffort: String?) -> ChatGPTClient.Options {
         let model = gptModel
         let refine = messages.last { $0.role == .user }?.refine
         var verbosity = refine?.verbosity ?? (conciseAnswers ? "low" : "medium")
         if siriRequest { verbosity = "low" }
         return ChatGPTClient.Options(
             model: model.slug,
-            effort: requestEffort(model, selected: gptEffort),
+            effort: requestEffort(model, selected: reasoningEffort ?? gptEffort),
             webSearch: webSearch,
             verbosity: model.supportsVerbosity ? verbosity : nil,
             fast: fastMode && model.supportsFast == true,
@@ -18,11 +18,11 @@ extension ChatStore {
         )
     }
 
-    func claudeOptions() -> AnthropicClient.Options {
+    func claudeOptions(reasoningEffort: String?) -> AnthropicClient.Options {
         let model = claudeModel
         return AnthropicClient.Options(
             model: model.slug,
-            effort: requestEffort(model, selected: claudeEffort),
+            effort: requestEffort(model, selected: reasoningEffort ?? claudeEffort),
             thinking: model.thinking == true,
             webSearch: webSearch,
             fast: fastMode && model.supportsFast == true,

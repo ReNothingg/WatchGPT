@@ -45,7 +45,6 @@ final class AudioRecorder {
     private(set) var elapsed: TimeInterval = 0
     private(set) var isRecording = false
     private(set) var isPaused = false
-    private(set) var heardSpeech = false
 
     @ObservationIgnored private var recorder: AVAudioRecorder?
     @ObservationIgnored private var meterTask: Task<Void, Never>?
@@ -90,7 +89,6 @@ final class AudioRecorder {
         elapsed = 0
         recordedBeforeResume = 0
         resumedAt = .now
-        heardSpeech = false
         isPaused = false
         isRecording = true
         observeInterruptions()
@@ -255,7 +253,6 @@ final class AudioRecorder {
         level = Double(recentLevels.reduce(0, +)) / Double(recentLevels.count)
         let seconds = currentDuration.rounded(.down)
         if seconds != elapsed { elapsed = seconds }
-        if db > (isWhisper ? -48 : -36), !heardSpeech { heardSpeech = true }
     }
 
     private static func requestPermission() async -> Bool {

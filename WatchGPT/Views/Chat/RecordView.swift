@@ -87,6 +87,11 @@ private struct LiveContent: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .padding(.top, -22)
 
+            if !processing {
+                RecordingTimer(recorder: store.recorder)
+                    .frame(height: 15)
+            }
+
             if let prompt = store.voicePrompt {
                 Text(prompt.text)
                     .font(.caption2.weight(.medium))
@@ -101,12 +106,12 @@ private struct LiveContent: View {
                 if processing {
                     TranscribingLabel()
                         .transition(.opacity)
-                } else {
-                    RecordingStatus(recorder: store.recorder)
+                } else if !store.selectedModel.efforts.isEmpty {
+                    VoiceEffortPicker()
                         .transition(.opacity)
                 }
             }
-            .frame(minHeight: 30)
+            .frame(minHeight: 36)
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.28), value: mode)
         }
         .padding(.bottom, 4)
@@ -161,40 +166,54 @@ private struct LiveSendButton: View {
     }
 }
 
-private struct RecordingStatus: View {
+private struct VoiceEffortPicker: View {
+    @Environment(ChatStore.self) private var store
+
+    var body: some View {
+        let model = store.selectedModel
+        let selection = Binding(
+            get: { store.requestEffort(model, selected: store.effort) ?? model.efforts.first ?? store.effort },
+            set: { store.effort = $0 }
+        )
+        VStack(spacing: 0) {
+            Text(ModelOption.effortLabel(selection.wrappedValue))
+                .font(.system(.caption, design: .rounded).weight(.bold))
+                .foregroundStyle(Theme.accent)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .accessibilityHidden(model.efforts.count > 1)
+            if model.efforts.count > 1 {
+                EffortBar(efforts: model.efforts, selection: selection, crownByDefault: true)
+                    .id(model.efforts)
+                    .disabled(store.isFinishingVoice)
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 3)
+        .frame(maxWidth: 140)
+        .background(Theme.surfaceDim, in: RoundedRectangle(cornerRadius: 16))
+    }
+}
+
+private struct RecordingTimer: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let recorder: AudioRecorder
 
     var body: some View {
-        HStack(spacing: 6) {
-            Image(systemName: recorder.isPaused ? "pause.fill" : "mic.fill")
-                .font(.system(size: 8, weight: .bold))
-                .foregroundStyle(recorder.isPaused ? Theme.secondaryText : Theme.accent)
-                .frame(width: 10)
-                .accessibilityHidden(true)
-            Text(statusText)
-                .font(.caption)
-                .foregroundStyle(Theme.secondaryText)
-                .lineLimit(1)
-            if recorder.isActive {
-                Capsule()
-                    .fill(.white.opacity(0.18))
-                    .frame(width: 1, height: 10)
+        if recorder.isActive {
+            HStack(spacing: 4) {
+                Image(systemName: recorder.isPaused ? "pause.fill" : "mic.fill")
+                    .font(.system(size: 8, weight: .semibold))
                 Text(timeString(recorder.elapsed))
-                    .font(.system(.caption, design: .monospaced).weight(.medium))
-                    .foregroundStyle(recorder.isPaused ? Theme.secondaryText : Theme.accent)
-                    .fixedSize()
+                    .font(.caption2.weight(.medium).monospacedDigit())
                     .contentTransition(reduceMotion ? .identity : .numericText())
             }
+            .foregroundStyle(recorder.isPaused ? Theme.secondaryText : Theme.accent)
+            .animation(reduceMotion ? nil : .snappy(duration: 0.24), value: recorder.elapsed)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Время записи")
+            .accessibilityValue(Duration.seconds(Int(recorder.elapsed)).formatted(.units(allowed: [.minutes, .seconds], width: .wide)))
         }
-        .animation(reduceMotion ? nil : .snappy(duration: 0.24), value: recorder.elapsed)
-        .accessibilityElement(children: .combine)
-    }
-
-    private var statusText: String {
-        if recorder.isPaused { return String(localized: "Пауза") }
-        if !recorder.isRecording { return String(localized: "Включаю микрофон…") }
-        return recorder.heardSpeech ? String(localized: "Слушаю") : String(localized: "Говорите")
     }
 
     private func timeString(_ t: TimeInterval) -> String {

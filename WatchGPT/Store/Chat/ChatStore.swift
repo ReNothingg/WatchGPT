@@ -115,6 +115,7 @@ final class ChatStore {
     var voiceLanguage: String { didSet { defaults.set(voiceLanguage, forKey: Keys.voiceLanguage) } }
     var whisperMode: Bool { didSet { defaults.set(whisperMode, forKey: Keys.whisperMode) } }
     @ObservationIgnored var voiceTask: Task<Void, Never>?
+    @ObservationIgnored var submittedVoiceEffort: String?
     @ObservationIgnored var pendingRecording: URL? {
         didSet {
             if let oldValue, oldValue != pendingRecording {
@@ -148,7 +149,7 @@ final class ChatStore {
     @ObservationIgnored var pendingOpenChatID: String?
     @ObservationIgnored var widgetAnswer: WidgetAnswer?
     @ObservationIgnored var chatsSaveTask: Task<Void, Never>?
-    @ObservationIgnored var isFinishingVoice = false
+    var isFinishingVoice = false
     let defaults = UserDefaults.standard
 
     init(auth: AuthService) {

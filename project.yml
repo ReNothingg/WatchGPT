@@ -8,13 +8,13 @@ options:
 
 settings:
   base:
-    BUNDLE_ID_BASE: com.renothingg.watchgptdns
+    BUNDLE_ID_BASE: com.renothingg.watchgpt
     APP_GROUP: group.$(BUNDLE_ID_BASE)
     DEVELOPMENT_TEAM: ""
     CODE_SIGN_STYLE: Automatic
     SWIFT_VERSION: "5.0"
     MARKETING_VERSION: "1.0"
-    CURRENT_PROJECT_VERSION: "1"
+    CURRENT_PROJECT_VERSION: "2"
     ENABLE_PREVIEWS: YES
 
 targets:
@@ -35,7 +35,7 @@ targets:
     info:
       path: WatchGPT/Info.plist
       properties:
-        CFBundleDisplayName: WatchGPT DNS
+        CFBundleDisplayName: WatchGPT
         CFBundleDevelopmentRegion: en
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
@@ -46,10 +46,10 @@ targets:
         NSLocationWhenInUseUsageDescription: Геопозиция нужна, чтобы запомнить место и поднимать виджет WatchGPT в смарт-стопке, когда вы там.
         WKBackgroundModes: [audio]
         ITSAppUsesNonExemptEncryption: false
-        NSUserActivityTypes: [watchgptdns.chat]
+        NSUserActivityTypes: [watchgpt.chat]
         CFBundleURLTypes:
           - CFBundleURLName: $(PRODUCT_BUNDLE_IDENTIFIER)
-            CFBundleURLSchemes: [watchgptdns]
+            CFBundleURLSchemes: [watchgpt]
     entitlements:
       path: WatchGPT/WatchGPT.entitlements
       properties:
@@ -74,7 +74,7 @@ targets:
     info:
       path: WatchGPTWidget/Info.plist
       properties:
-        CFBundleDisplayName: WatchGPT DNS
+        CFBundleDisplayName: WatchGPT
         CFBundleDevelopmentRegion: en
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)

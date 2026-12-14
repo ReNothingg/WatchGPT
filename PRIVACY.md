@@ -21,7 +21,7 @@ WatchGPT — приложение для Apple Watch, которое перед�
 
 Эти данные не покидают часы, кроме случаев ниже.
 
-## ReDNS в личной сборке WatchGPT DNS
+## ReDNS в WatchGPT
 
 Адрес DNS-over-HTTPS с ключом устройства хранится в Keychain. При включённом ReDNS
 приложение запрашивает зашифрованный DNS. Сервер ReDNS может видеть IP-адрес,
@@ -85,7 +85,7 @@ Effective date: November 6, 2026.
 **On the watch:** chats, settings, saved places, a diagnostics log, and (in Keychain) your ChatGPT sign-in
 token and OpenAI/Anthropic API keys.
 
-**WatchGPT DNS personal build** stores its DNS-over-HTTPS URL in Keychain.
+**ReDNS** is optional. WatchGPT stores the DNS-over-HTTPS URL in Keychain.
 When enabled, ReDNS may see IP addresses, domains and connection times, and proxy selected
 TLS connections. HTTPS certificate verification stays enabled. The DNS check uses a random
 hostname without sending chat content or OpenAI credentials. Turning ReDNS off restores

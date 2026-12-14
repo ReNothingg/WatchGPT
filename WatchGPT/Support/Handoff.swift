@@ -2,7 +2,7 @@ import Foundation
 import SwiftUI
 
 enum Handoff {
-    static let activityType = "watchgptdns.chat"
+    static let activityType = "watchgpt.chat"
     static let defaultsKey = "settings.handoff"
 
     private static let base = URL(string: "https://chatgpt.com/")!

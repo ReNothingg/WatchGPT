@@ -87,7 +87,7 @@ extension ChatStore {
     }
 
     func handle(url: URL) {
-        guard url.scheme == "watchgptdns" else { return }
+        guard url.scheme == "watchgpt" else { return }
         switch url.host {
         case "ask":
             pendingAsk = true

@@ -21,6 +21,15 @@ WatchGPT — приложение для Apple Watch, которое перед�
 
 Эти данные не покидают часы, кроме случаев ниже.
 
+## ReDNS в личной сборке WatchGPT DNS
+
+Адрес DNS-over-HTTPS с ключом устройства хранится в Keychain. При включённом ReDNS
+приложение запрашивает зашифрованный DNS. Сервер ReDNS может видеть IP-адрес,
+запрашиваемые домены и время соединения. Для доменов из списка ReDNS может передавать
+HTTPS-соединение через свой прокси. Проверка TLS остаётся включённой. Кнопка проверки
+использует случайное имя в домене ReDNS без текста чатов и токенов OpenAI.
+При выключении тумблера действуют настройки сети watchOS и сопряжённого iPhone.
+
 ## Что передаётся сторонним ИИ-сервисам
 
 Прежде чем что-либо отправить, приложение показывает экран согласия и ждёт вашего явного разрешения
@@ -37,7 +46,7 @@ WatchGPT — приложение для Apple Watch, которое перед�
 - фотографии, прикреплённые к этим вопросам;
 - ваш API-ключ Anthropic.
 
-Данные уходят напрямую с часов по HTTPS. Дальше их обрабатывают OpenAI и Anthropic по своим правилам:
+Данные передаются с часов по HTTPS. Дальше их обрабатывают OpenAI и Anthropic по своим правилам:
 - [Политика конфиденциальности OpenAI](https://openai.com/policies/privacy-policy)
 - [Политика конфиденциальности Anthropic](https://www.anthropic.com/legal/privacy)
 
@@ -76,9 +85,15 @@ Effective date: November 6, 2026.
 **On the watch:** chats, settings, saved places, a diagnostics log, and (in Keychain) your ChatGPT sign-in
 token and OpenAI/Anthropic API keys.
 
+**WatchGPT DNS personal build** stores its DNS-over-HTTPS URL in Keychain.
+When enabled, ReDNS may see IP addresses, domains and connection times, and proxy selected
+TLS connections. HTTPS certificate verification stays enabled. The DNS check uses a random
+hostname without sending chat content or OpenAI credentials. Turning ReDNS off restores
+the system network settings for the app.
+
 **Shared with third-party AI, only after your explicit consent per service:** your questions, attached photos, previous
 messages of the open chat, voice recordings (if OpenAI/ChatGPT transcription is selected) and your
-credentials are sent directly from the watch over HTTPS to OpenAI and, if you enable Claude mode, to
+credentials are sent from the watch over HTTPS to OpenAI and, if you enable Claude mode, to
 Anthropic. They process it under the
 [OpenAI Privacy Policy](https://openai.com/policies/privacy-policy) and the
 [Anthropic Privacy Policy](https://www.anthropic.com/legal/privacy).

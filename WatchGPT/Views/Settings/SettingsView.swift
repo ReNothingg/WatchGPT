@@ -50,6 +50,8 @@ struct SettingsView: View {
                 }
                 .glassGroup(spacing: 6)
 
+                ReDNSControl()
+
                 AnswerFontCard(scale: $store.answerFontScale)
 
                 SettingsCard {

@@ -84,7 +84,7 @@ extension ChatGPTClient {
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         request.timeoutInterval = 30
 
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await AppNetwork.regular.data(for: request)
         let http = response as? HTTPURLResponse
         let status = http?.statusCode ?? 0
         switch status {
@@ -130,7 +130,7 @@ extension ChatGPTClient {
 
         var request = (url.host == "chatgpt.com" || url.host?.hasSuffix(".chatgpt.com") == true) == true ? makeRequest(url, method: "GET") : URLRequest(url: url)
         request.timeoutInterval = 40
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await AppNetwork.regular.data(for: request)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard (200..<300).contains(status), !data.isEmpty else {
             throw APIError.http(status, String(localized: "Картинка не загрузилась (\(status))."))

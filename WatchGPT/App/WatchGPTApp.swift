@@ -10,6 +10,7 @@ struct WatchGPTApp: App {
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
+        _ = ReDNS.shared
         let auth = AuthService()
         let store = ChatStore(auth: auth)
         _auth = State(initialValue: auth)

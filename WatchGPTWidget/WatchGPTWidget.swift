@@ -16,7 +16,7 @@ struct WatchGPTWidgets: WidgetBundle {
 @available(watchOS 26.0, *)
 struct AskControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
-        StaticControlConfiguration(kind: "WatchGPTAskControl") {
+        StaticControlConfiguration(kind: "WatchGPTDNSAskControl") {
             ControlWidgetButton(action: AskChatGPTIntent()) {
                 Label("Спросить ChatGPT", systemImage: "mic.fill")
             }

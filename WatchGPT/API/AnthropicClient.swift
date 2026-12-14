@@ -141,7 +141,7 @@ struct AnthropicClient: Sendable {
             request.timeoutInterval = 180
 
             let delegate = ConnectivityDelegate { continuation.yield(.waitingForNetwork) }
-            let (bytes, response) = try await ChatGPTClient.streamSession.bytes(for: request, delegate: delegate)
+            let (bytes, response) = try await AppNetwork.stream.bytes(for: request, delegate: delegate)
             guard let http = response as? HTTPURLResponse else {
                 throw APIError.stream(String(localized: "Нет ответа от сервера Anthropic."))
             }
@@ -370,7 +370,7 @@ struct AnthropicClient: Sendable {
         components.queryItems = [URLQueryItem(name: "limit", value: "100")]
         var request = makeRequest(components.url!, method: "GET")
         request.timeoutInterval = 20
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await AppNetwork.regular.data(for: request)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard (200..<300).contains(status) else { throw Self.error(status: status, body: data) }
         guard let obj = try JSONSerialization.jsonObject(with: data) as? [String: Any],

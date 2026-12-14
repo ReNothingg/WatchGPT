@@ -8,7 +8,7 @@ options:
 
 settings:
   base:
-    BUNDLE_ID_BASE: com.renothingg.watchgpt
+    BUNDLE_ID_BASE: com.renothingg.watchgptdns
     APP_GROUP: group.$(BUNDLE_ID_BASE)
     DEVELOPMENT_TEAM: ""
     CODE_SIGN_STYLE: Automatic
@@ -35,7 +35,7 @@ targets:
     info:
       path: WatchGPT/Info.plist
       properties:
-        CFBundleDisplayName: WatchGPT
+        CFBundleDisplayName: WatchGPT DNS
         CFBundleDevelopmentRegion: en
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
@@ -46,10 +46,10 @@ targets:
         NSLocationWhenInUseUsageDescription: Геопозиция нужна, чтобы запомнить место и поднимать виджет WatchGPT в смарт-стопке, когда вы там.
         WKBackgroundModes: [audio]
         ITSAppUsesNonExemptEncryption: false
-        NSUserActivityTypes: [watchgpt.chat]
+        NSUserActivityTypes: [watchgptdns.chat]
         CFBundleURLTypes:
           - CFBundleURLName: $(PRODUCT_BUNDLE_IDENTIFIER)
-            CFBundleURLSchemes: [watchgpt]
+            CFBundleURLSchemes: [watchgptdns]
     entitlements:
       path: WatchGPT/WatchGPT.entitlements
       properties:
@@ -74,7 +74,7 @@ targets:
     info:
       path: WatchGPTWidget/Info.plist
       properties:
-        CFBundleDisplayName: WatchGPT
+        CFBundleDisplayName: WatchGPT DNS
         CFBundleDevelopmentRegion: en
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)

@@ -106,7 +106,7 @@ enum OAuth {
             ("redirect_uri", issuer.appending(path: "deviceauth/callback").absoluteString),
             ("code_verifier", codeVerifier),
         ])
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await AppNetwork.regular.data(for: request)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard (200..<300).contains(status) else { throw Failure.http(status, String(decoding: data, as: UTF8.self)) }
         guard let obj = try JSONSerialization.jsonObject(with: data) as? [String: Any],
@@ -156,7 +156,7 @@ enum OAuth {
             ("subject_token", idToken),
             ("subject_token_type", "urn:ietf:params:oauth:token-type:id_token"),
         ])
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await AppNetwork.regular.data(for: request)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard (200..<300).contains(status) else {
             let body = String(decoding: data, as: UTF8.self)
@@ -182,7 +182,7 @@ enum OAuth {
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
-        return try await URLSession.shared.data(for: request)
+        return try await AppNetwork.regular.data(for: request)
     }
 
     private static func formEncode(_ pairs: [(String, String)]) -> Data {

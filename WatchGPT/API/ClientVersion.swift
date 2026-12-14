@@ -118,7 +118,7 @@ enum ClientVersion {
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
         request.setValue("WatchGPT", forHTTPHeaderField: "User-Agent")
         request.timeoutInterval = 20
-        guard let (data, response) = try? await URLSession.shared.data(for: request),
+        guard let (data, response) = try? await AppNetwork.regular.data(for: request),
               (response as? HTTPURLResponse)?.statusCode == 200,
               let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               obj["prerelease"] as? Bool != true,

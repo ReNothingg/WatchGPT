@@ -40,7 +40,7 @@ struct PrivacyView: View {
             } header: {
                 Text("Сторонний ИИ")
             } footer: {
-                Text("Вопросы и голос уходят напрямую в OpenAI или Anthropic. После отзыва согласия WatchGPT отключит этот сервис на часах.")
+                Text("Вопросы и голос передаются по HTTPS в OpenAI или Anthropic. После отзыва согласия WatchGPT отключит этот сервис на часах.")
             }
 
             Section {
@@ -122,6 +122,7 @@ struct PrivacyView: View {
         auth.signOut()
         store.signedOut()
         for place in PlaceRelevance.shared.places { PlaceRelevance.shared.remove(place) }
+        ReDNS.shared.removeConfiguration()
         DiagnosticsLog.shared.clear()
         for service in AIConsent.Service.allCases { consent.revoke(service) }
         WKHaptics.success()

@@ -19,6 +19,8 @@ struct ConsentView: View {
                     .frame(maxWidth: .infinity)
                     .multilineTextAlignment(.center)
 
+                ReDNSControl()
+
                 Text("Ответы готовит сторонний ИИ-сервис \(service.product) компании \(service.company). Чтобы он ответил, WatchGPT отправит ему:")
                     .font(.caption2)
 
@@ -32,7 +34,7 @@ struct ConsentView: View {
                 }
                 .font(.caption2)
 
-                Text("Данные уходят напрямую с часов в \(service.company) и обрабатываются по её политике конфиденциальности. Разработчик WatchGPT их не получает. Согласие можно отозвать: Настройки → Конфиденциальность.")
+                Text("Данные передаются в \(service.company) по HTTPS. При включённом ReDNS сервер может видеть домены и направлять соединения через прокси. Разработчик WatchGPT их не получает. Согласие можно отозвать: Настройки → Конфиденциальность.")
                     .font(.caption2)
                     .foregroundStyle(Theme.secondaryText)
 

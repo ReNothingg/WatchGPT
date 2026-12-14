@@ -2,7 +2,7 @@
 
 <img src="Design/icon.png" width="128" height="128" alt="Иконка WatchGPT">
 
-# WatchGPT
+# WatchGPT DNS
 
 **ChatGPT на Apple Watch по вашей подписке.**<br>
 Без API-ключа и без приложения на iPhone: нажали, спросили, получили ответ.
@@ -67,6 +67,33 @@
 приложениям работать по подписке, поэтому ответы Claude оплачиваются с API-баланса. История claude.ai
 на часы не попадает, у неё нет открытого API.
 
+## Личная сборка с ReDNS
+
+Эта версия устанавливается рядом с WatchGPT. У неё свои чаты, вход, настройки и виджеты.
+Для раздачи с Android выберите сеть телефона в разделе «Настройки → Wi-Fi» на часах.
+При доступном iPhone watchOS может выбрать соединение через него.
+
+Тумблер **ReDNS** доступен до входа и в настройках. Он запоминает выбор и применяется к
+новым соединениям приложения. Если выключить его, watchOS выбирает DNS как обычно.
+Даже при включённом тумблере системный защищённый DNS или Private Relay может иметь
+приоритет. Кнопка **Проверить DNS** запрашивает случайный поддомен и сверяет его с
+ответом сервера ReDNS. Это проверка DNS, она не требует входа в аккаунт ChatGPT.
+
+Для первоначальной настройки создайте отдельное устройство в ReDNS. После установки
+приложения передайте файл с персональным URL вида `https://домен/dns-query/ключ` в
+контейнер приложения. Храните файл вне Git с правами 600. Для стандартного Bundle ID
+в этой ветке подойдут команды ниже. Укажите UDID часов в переменной `WATCH_ID`.
+
+```sh
+xcrun devicectl device copy to --device "$WATCH_ID" \
+  --domain-type appDataContainer --domain-identifier com.renothingg.watchgptdns.watchkitapp \
+  --source build/redns.url --destination tmp/redns.url
+xcrun devicectl device process launch --device "$WATCH_ID" --terminate-existing com.renothingg.watchgptdns.watchkitapp
+```
+
+При запуске приложение сохраняет ключ в Keychain и удаляет временный файл на часах.
+После переустановки с сохранением данных повторять импорт не требуется.
+
 ## Установка
 
 **Что нужно:** Mac с **Xcode 26** или новее, Apple Watch с **watchOS 10+**, сопряжённые с iPhone,
@@ -74,7 +101,7 @@ Apple ID (подойдёт бесплатный) и подписка ChatGPT.
 
 1. **Склонируйте репозиторий** и откройте `WatchGPT.xcodeproj`.
 2. **Укажите свой Bundle ID.** Проект *WatchGPT* → *Build Settings* → `BUNDLE_ID_BASE` →
-   замените `com.renothingg.watchgpt` на своё, например `com.ivan.watchgpt`.
+   замените `com.renothingg.watchgptdns` на своё, например `com.ivan.watchgpt`.
 3. **Подпись.** *Signing & Capabilities* → для **обеих** целей (`WatchGPT` и `WatchGPTWidget`)
    выберите свою команду (*Team*). Нет Apple ID в Xcode? *Xcode → Settings → Accounts → +*.
 4. **Режим разработчика** на iPhone и на часах:

@@ -99,6 +99,7 @@
 		29FC6DC358AFBD887286C277 /* SharedModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50BE7550457E9C3C44327FB2 /* SharedModels.swift */; };
 		5021DEDAAE280E3ADB8B0DE0 /* Speaker.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD4CB45C3CC31D512A6F75DD /* Speaker.swift */; };
 		5267D89DA87F8300DBA942E6 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A19B334EEB454E1D4B469D02 /* SettingsView.swift */; };
+		C4D9B7598642766F568731E0 /* ReDNSControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55AEC90B418FD2E9F1D81464 /* ReDNSControl.swift */; };
 		5F6F8BEC1F5BF71993E76856 /* Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E21E16B89543DAD45E44305 /* Keychain.swift */; };
 		7B04D98C502A3B920C457762 /* ChatStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDCA45F67E8745C6A38E06D3 /* ChatStore.swift */; };
 		7B972C9AE12252468D7DB5FD /* AuthTokens.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE1021EB909954CCA53126B2 /* AuthTokens.swift */; };
@@ -141,6 +142,7 @@
 		10CA112E00000000000000A2 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 10CA112E0000000000000001 /* Localizable.xcstrings */; };
 		10CA112E00000000000000A1 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 10CA112E0000000000000001 /* Localizable.xcstrings */; };
 		C0FFEE000000000000000007 /* AIConsent.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE000000000000000006 /* AIConsent.swift */; };
+		BF360B0A09263297E53D096B /* ReDNS.swift in Sources */ = {isa = PBXBuildFile; fileRef = B32D589DF54F1E9B0CC7480A /* ReDNS.swift */; };
 		C0FFEE000000000000000009 /* PrivacyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE000000000000000008 /* PrivacyView.swift */; };
 		C0FFEE00000000000000000B /* ConsentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE00000000000000000A /* ConsentView.swift */; };
 		0498A5FF5F51AD655361490D = {isa = PBXBuildFile; fileRef = 6DD35AD5F90F8FF4EED4D20B; };
@@ -277,6 +279,7 @@
 		946EEFE3097BA68F73EC4F8E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		9E15224E644DB5F0BFB903AE /* WatchGPTWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = WatchGPTWidget.entitlements; sourceTree = "<group>"; };
 		A19B334EEB454E1D4B469D02 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		55AEC90B418FD2E9F1D81464 /* ReDNSControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReDNSControl.swift; sourceTree = "<group>"; };
 		A1C0DE000000000000000001 /* AskIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskIntent.swift; sourceTree = "<group>"; };
 		B2D1F0A0000000000000A001 /* LimitReminder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LimitReminder.swift; sourceTree = "<group>"; };
 		CD713FC6BEBB9C59A0C4F208 /* AnswerNotifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnswerNotifier.swift; sourceTree = "<group>"; };
@@ -307,6 +310,7 @@
 		10CA112E0000000000000002 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		10CA112E0000000000000001 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		C0FFEE000000000000000006 /* AIConsent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIConsent.swift; sourceTree = "<group>"; };
+		B32D589DF54F1E9B0CC7480A /* ReDNS.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReDNS.swift; sourceTree = "<group>"; };
 		C0FFEE000000000000000008 /* PrivacyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivacyView.swift; sourceTree = "<group>"; };
 		C0FFEE00000000000000000A /* ConsentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConsentView.swift; sourceTree = "<group>"; };
 		6DD35AD5F90F8FF4EED4D20B = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoSolution.swift; sourceTree = "<group>"; };
@@ -396,6 +400,7 @@
 			isa = PBXGroup;
 			children = (
 				A19B334EEB454E1D4B469D02 /* SettingsView.swift */,
+				55AEC90B418FD2E9F1D81464 /* ReDNSControl.swift */,
 				B2D1F0A0000000000000A009 /* DiagnosticsView.swift */,
 				E7C1A0DE00000000000000C8 /* QuickPromptsView.swift */,
 				F5A1CE000000000000000015 /* PlacesView.swift */,
@@ -615,6 +620,7 @@
 				B2D1F0A0000000000000A00D /* DiskWriter.swift */,
 				B2D1F0A0000000000000A00F /* KeepAlive.swift */,
 				C0FFEE000000000000000006 /* AIConsent.swift */,
+				B32D589DF54F1E9B0CC7480A /* ReDNS.swift */,
 				AE51DBDDA13349CC02222952 /* Dictation.swift */,
 				2C6470A349E101E02193BC28 /* QRCode.swift */,
 				BD4CB45C3CC31D512A6F75DD /* Speaker.swift */,
@@ -865,6 +871,7 @@
 				4509C00B0CB29E00AEB0FD72 /* MathNode.swift in Sources */,
 				F5A1CE000000000000000016 /* PlacesView.swift in Sources */,
 				C0FFEE000000000000000007 /* AIConsent.swift in Sources */,
+				BF360B0A09263297E53D096B /* ReDNS.swift in Sources */,
 				C0FFEE000000000000000009 /* PrivacyView.swift in Sources */,
 				C0FFEE00000000000000000B /* ConsentView.swift in Sources */,
 				F5A1CE000000000000000014 /* PlaceRelevance.swift in Sources */,
@@ -906,6 +913,7 @@
 				7E790F41F9537B8B0C3344BC /* QRCode.swift in Sources */,
 				BDAA8F86E18C05D4B4895757 /* RecordView.swift in Sources */,
 				5267D89DA87F8300DBA942E6 /* SettingsView.swift in Sources */,
+				C4D9B7598642766F568731E0 /* ReDNSControl.swift in Sources */,
 				A1C0DE000000000000000003 /* AskIntent.swift in Sources */,
 				1BFED33092980D9CB29A4E00 /* SharedModels.swift in Sources */,
 				5021DEDAAE280E3ADB8B0DE0 /* Speaker.swift in Sources */,
@@ -933,7 +941,7 @@
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				APP_GROUP = "group.$(BUNDLE_ID_BASE)";
-				BUNDLE_ID_BASE = com.renothingg.watchgpt;
+				BUNDLE_ID_BASE = com.renothingg.watchgptdns;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
@@ -1021,7 +1029,7 @@
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				APP_GROUP = "group.$(BUNDLE_ID_BASE)";
-				BUNDLE_ID_BASE = com.renothingg.watchgpt;
+				BUNDLE_ID_BASE = com.renothingg.watchgptdns;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";

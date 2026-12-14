@@ -141,12 +141,12 @@ struct WidgetAnswer: Codable, Equatable, Sendable {
 
 enum SharedStore {
     static let snapshotKey = "widget.snapshot.v1"
-    static let askWidgetKind = "WatchGPTAsk"
-    static let answerWidgetKind = "WatchGPTAnswer"
-    static let limitsWidgetKind = "WatchGPTLimits"
-    static let deepLinkAsk = URL(string: "watchgpt://ask")!
-    static let deepLinkOpen = URL(string: "watchgpt://open")!
-    static let deepLinkUsage = URL(string: "watchgpt://usage")!
+    static let askWidgetKind = "WatchGPTDNSAsk"
+    static let answerWidgetKind = "WatchGPTDNSAnswer"
+    static let limitsWidgetKind = "WatchGPTDNSLimits"
+    static let deepLinkAsk = URL(string: "watchgptdns://ask")!
+    static let deepLinkOpen = URL(string: "watchgptdns://open")!
+    static let deepLinkUsage = URL(string: "watchgptdns://usage")!
 
     static func deepLink(chatID: String) -> URL {
         var components = URLComponents(url: deepLinkOpen, resolvingAgainstBaseURL: false)!

@@ -32,6 +32,7 @@ struct PairingView: View {
                         Text(message)
                             .font(.footnote)
                             .multilineTextAlignment(.center)
+                        ReDNSControl()
                         Button("Попробовать снова") { auth.startPairing() }
                             .tint(Theme.accent)
                     }
@@ -63,7 +64,7 @@ private struct WaitingForApproval: View {
                 .lineLimit(1)
                 .padding(.top, 9)
 
-            Text("Сканируйте iPhone и введите код")
+            Text("Сканируйте телефоном и введите код")
                 .font(.caption2)
                 .foregroundStyle(Theme.secondaryText)
                 .multilineTextAlignment(.center)
@@ -109,6 +110,8 @@ private struct WaitingForApproval: View {
             .buttonStyle(.plain)
             .padding(.top, 10)
             .padding(.bottom, 6)
+
+            ReDNSControl { auth.startPairing() }
         }
     }
 

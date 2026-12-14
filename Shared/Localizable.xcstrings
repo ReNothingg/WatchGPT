@@ -1,6 +1,66 @@
 {
   "sourceLanguage" : "ru",
   "strings" : {
+    "Ошибка TLS. Проверьте сеть часов." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TLS failed. Check the watch’s connection."
+          }
+        }
+      }
+    },
+    "Проверить DNS" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check DNS"
+          }
+        }
+      }
+    },
+    "Ключ ReDNS не установлен" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ReDNS key missing"
+          }
+        }
+      }
+    },
+    "ReDNS подтвердил запрос" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ReDNS confirmed the query"
+          }
+        }
+      }
+    },
+    "Запрос не дошёл до ReDNS. Проверьте Wi-Fi часов." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ReDNS did not see the query. Check Wi-Fi on the watch."
+          }
+        }
+      }
+    },
+    "Не удалось проверить ReDNS" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unable to check ReDNS"
+          }
+        }
+      }
+    },
     "" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1845,18 +1905,18 @@
         }
       }
     },
-    "Вопросы и голос уходят напрямую в OpenAI или Anthropic. После отзыва согласия WatchGPT отключит этот сервис на часах." : {
+    "Вопросы и голос передаются по HTTPS в OpenAI или Anthropic. После отзыва согласия WatchGPT отключит этот сервис на часах." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questions and voice go directly to OpenAI or Anthropic. After you withdraw consent, WatchGPT turns that service off on the watch."
+            "value" : "Questions and voice are sent over HTTPS to OpenAI or Anthropic. After you withdraw consent, WatchGPT turns that service off on the watch."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вопросы и голос уходят напрямую в OpenAI или Anthropic. После отзыва согласия WatchGPT отключит этот сервис на часах."
+            "value" : "Вопросы и голос передаются по HTTPS в OpenAI или Anthropic. После отзыва согласия WatchGPT отключит этот сервис на часах."
           }
         }
       }
@@ -2271,18 +2331,18 @@
         }
       }
     },
-    "Данные уходят напрямую с часов в %@ и обрабатываются по её политике конфиденциальности. Разработчик WatchGPT их не получает. Согласие можно отозвать: Настройки → Конфиденциальность." : {
+    "Данные передаются в %@ по HTTPS. При включённом ReDNS сервер может видеть домены и направлять соединения через прокси. Разработчик WatchGPT их не получает. Согласие можно отозвать: Настройки → Конфиденциальность." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Data goes directly from the watch to %@ and is handled under its privacy policy. The WatchGPT developer does not receive it. You can withdraw consent in Settings → Privacy."
+            "value" : "Data is sent to %@ over HTTPS. When enabled, ReDNS can see domain names and proxy connections. The WatchGPT developer does not receive it. You can withdraw consent in Settings → Privacy."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Данные уходят напрямую с часов в %@ и обрабатываются по её политике конфиденциальности. Разработчик WatchGPT их не получает. Согласие можно отозвать: Настройки → Конфиденциальность."
+            "value" : "Данные передаются в %@ по HTTPS. При включённом ReDNS сервер может видеть домены и направлять соединения через прокси. Разработчик WatchGPT их не получает. Согласие можно отозвать: Настройки → Конфиденциальность."
           }
         }
       }
@@ -7048,18 +7108,18 @@
         }
       }
     },
-    "Сканируйте iPhone и введите код" : {
+    "Сканируйте телефоном и введите код" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scan with iPhone and enter the code"
+            "value" : "Scan with your phone and enter the code"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сканируйте iPhone и введите код"
+            "value" : "Сканируйте телефоном и введите код"
           }
         }
       }

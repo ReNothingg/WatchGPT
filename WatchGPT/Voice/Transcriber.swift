@@ -174,7 +174,7 @@ enum Transcriber {
             request.setValue("\(desktopOriginator)/\(desktopVersion) (watchOS; arm64)", forHTTPHeaderField: "User-Agent")
             request.setValue(form.contentType, forHTTPHeaderField: "Content-Type")
 
-            let (data, response) = try await URLSession.shared.upload(for: request, from: form.body)
+            let (data, response) = try await AppNetwork.regular.upload(for: request, from: form.body)
             let status = (response as? HTTPURLResponse)?.statusCode ?? 0
             if status == 401, !refreshed {
                 tokens = try await auth.refresh()
@@ -213,7 +213,7 @@ enum Transcriber {
             request.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization")
             request.setValue(form.contentType, forHTTPHeaderField: "Content-Type")
 
-            let (data, response) = try await URLSession.shared.upload(for: request, from: form.body)
+            let (data, response) = try await AppNetwork.regular.upload(for: request, from: form.body)
             let status = (response as? HTTPURLResponse)?.statusCode ?? 0
             let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
 

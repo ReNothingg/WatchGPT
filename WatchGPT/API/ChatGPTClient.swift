@@ -164,7 +164,7 @@ struct ChatGPTClient: Sendable {
         request.timeoutInterval = 180
 
         let delegate = ConnectivityDelegate { continuation.yield(.waitingForNetwork) }
-        let (bytes, response) = try await Self.streamSession.bytes(for: request, delegate: delegate)
+        let (bytes, response) = try await AppNetwork.stream.bytes(for: request, delegate: delegate)
         guard let http = response as? HTTPURLResponse else { throw APIError.stream(String(localized: "Нет ответа от сервера.")) }
         continuation.yield(.responseStarted)
 
@@ -317,7 +317,7 @@ struct ChatGPTClient: Sendable {
     func fetchUsage() async throws -> UsageSnapshot {
         var request = makeRequest(Self.baseURL.appending(path: "wham/usage"), method: "GET")
         request.timeoutInterval = 20
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await AppNetwork.regular.data(for: request)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard (200..<300).contains(status) else { throw Self.error(status: status, body: data, response: response as? HTTPURLResponse) }
         guard let obj = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
@@ -377,7 +377,7 @@ struct ChatGPTClient: Sendable {
         var components = URLComponents(url: Self.baseURL.appending(path: "codex/models"), resolvingAgainstBaseURL: false)!
         components.queryItems = [URLQueryItem(name: "client_version", value: Self.clientVersion)]
         let request = makeRequest(components.url!, method: "GET")
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await AppNetwork.regular.data(for: request)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard (200..<300).contains(status) else { throw Self.error(status: status, body: data, response: response as? HTTPURLResponse) }
         guard let obj = try JSONSerialization.jsonObject(with: data) as? [String: Any],
@@ -402,13 +402,6 @@ struct ChatGPTClient: Sendable {
         }
         .sorted { $0.priority < $1.priority }
     }
-
-    static let streamSession: URLSession = {
-        let config = URLSessionConfiguration.default
-        config.waitsForConnectivity = true
-        config.timeoutIntervalForResource = 3600
-        return URLSession(configuration: config)
-    }()
 
     func makeRequest(_ url: URL, method: String) -> URLRequest {
         var request = URLRequest(url: url)

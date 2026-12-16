@@ -1,0 +1,10 @@
+[Unit]
+Description=Refresh WatchGPT tunnel credentials when ReDNS renews TLS
+
+[Path]
+PathChanged=/var/lib/redns/certs/dns.redns.bid
+PathChanged=/etc/watchconnect/watch.sha256
+Unit=watchconnect-refresh.service
+
+[Install]
+WantedBy=multi-user.target

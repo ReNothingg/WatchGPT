@@ -23,11 +23,12 @@ WatchGPT — приложение для Apple Watch, которое перед�
 
 ## ReDNS в WatchGPT
 
-Адрес DNS-over-HTTPS с ключом устройства хранится в Keychain. При включённом ReDNS
-приложение запрашивает зашифрованный DNS. Сервер ReDNS может видеть IP-адрес,
-запрашиваемые домены и время соединения. Для доменов из списка ReDNS может передавать
-HTTPS-соединение через свой прокси. Проверка TLS остаётся включённой. Кнопка проверки
-использует случайное имя в домене ReDNS без текста чатов и токенов OpenAI.
+WatchGPT хранит адрес ReDNS с ключом устройства в Keychain. При включённом ReDNS
+приложение использует HTTPS-прокси на dns.redns.bid для входа в OpenAI, общения с ChatGPT
+и запросов к API OpenAI. Сервер получает ключ устройства по защищённому соединению,
+проверяет его через локальный DNS-over-HTTPS и видит IP-адрес, домен и время соединения.
+Внутри туннеля часы проверяют TLS-сертификаты OpenAI. Прокси не расшифровывает чаты.
+Проверка соединения обращается к OpenAI и ChatGPT без токена аккаунта или текста чата.
 При выключении тумблера действуют настройки сети watchOS и сопряжённого iPhone.
 
 ## Что передаётся сторонним ИИ-сервисам
@@ -85,10 +86,11 @@ Effective date: November 6, 2026.
 **On the watch:** chats, settings, saved places, a diagnostics log, and (in Keychain) your ChatGPT sign-in
 token and OpenAI/Anthropic API keys.
 
-**ReDNS** is optional. WatchGPT stores the DNS-over-HTTPS URL in Keychain.
-When enabled, ReDNS may see IP addresses, domains and connection times, and proxy selected
-TLS connections. HTTPS certificate verification stays enabled. The DNS check uses a random
-hostname without sending chat content or OpenAI credentials. Turning ReDNS off restores
+**ReDNS** is optional. WatchGPT stores the device URL in Keychain. The HTTPS proxy
+at dns.redns.bid validates the device key via local DNS-over-HTTPS and can see IP addresses,
+domains and connection times for OpenAI sign-in, ChatGPT and API connections. The watch
+validates OpenAI TLS certificates inside the tunnel. The connection check contacts OpenAI
+and ChatGPT without sending account credentials or chat content. Turning ReDNS off restores
 the system network settings for the app.
 
 **Shared with third-party AI, only after your explicit consent per service:** your questions, attached photos, previous

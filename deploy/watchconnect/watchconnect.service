@@ -1,0 +1,32 @@
+[Unit]
+Description=WatchGPT authenticated HTTPS CONNECT to local ReDNS
+After=network-online.target redns.service
+
+[Service]
+DynamicUser=yes
+Environment=REDNS_HOST=dns.redns.bid
+LoadCredential=redns.pem:/var/lib/redns/certs/dns.redns.bid
+LoadCredential=watch.sha256:/etc/watchconnect/watch.sha256
+ExecStart=/usr/local/bin/watchconnect
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6
+CapabilityBoundingSet=
+RestrictNamespaces=yes
+MemoryDenyWriteExecute=yes
+LockPersonality=yes
+MemoryMax=96M
+TasksMax=48
+LimitNOFILE=256
+LimitCORE=0
+
+[Install]
+WantedBy=multi-user.target

@@ -29,7 +29,7 @@ struct ReDNSControl: View {
                 Button { checking = true } label: {
                     HStack(spacing: 5) {
                         if checking { Spinner(size: 12, lineWidth: 1.5) }
-                        Text(checking ? "Проверяю…" : "Проверить DNS")
+                        Text(checking ? "Проверяю…" : "Проверить вход")
                             .font(.caption.weight(.medium))
                     }
                     .frame(maxWidth: .infinity, minHeight: 34)
@@ -42,18 +42,25 @@ struct ReDNSControl: View {
                     guard checking else { return }
                     defer { checking = false }
                     do {
-                        let seen = try await dns.check()
+                        result = nil
+                        try await dns.check()
                         guard !Task.isCancelled else { return }
-                        result = seen ? "ReDNS подтвердил запрос" : "Запрос не дошёл до ReDNS. Проверьте Wi-Fi часов."
+                        result = "Вход и ChatGPT доступны через ReDNS"
+                    } catch ReDNS.CheckError.unverified {
+                        result = "watchOS не подтвердила подключение через ReDNS"
+                    } catch ReDNS.CheckError.denied {
+                        result = "Сервер отклонил запрос. Проверьте доступ ReDNS."
+                    } catch ReDNS.CheckError.unavailable {
+                        result = "Сервис OpenAI не ответил как ожидалось."
                     } catch {
                         guard !Task.isCancelled else { return }
                         switch (error as? URLError)?.code {
                         case .notConnectedToInternet, .networkConnectionLost, .dataNotAllowed:
-                            result = "Нет интернета. Проверьте связь с iPhone или Wi‑Fi."
+                            result = "Соединение прервано. Повторите проверку."
                         case .secureConnectionFailed:
                             result = "Ошибка TLS. Проверьте сеть часов."
                         default:
-                            result = "Не удалось проверить ReDNS"
+                            result = "Не удалось подключиться к ReDNS."
                         }
                     }
                 }

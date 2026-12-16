@@ -1,0 +1,6 @@
+[Unit]
+Description=Reload WatchGPT tunnel credentials
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/systemctl try-restart watchconnect.service

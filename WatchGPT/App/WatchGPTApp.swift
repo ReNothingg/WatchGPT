@@ -11,6 +11,21 @@ struct WatchGPTApp: App {
 
     init() {
         _ = ReDNS.shared
+        if CommandLine.arguments.contains("--verify-watch-route") {
+            Task {
+                let outcome: String
+                do {
+                    try await ReDNS.shared.check()
+                    outcome = "confirmed"
+                } catch let error as ReDNS.CheckError {
+                    outcome = String(describing: error)
+                } catch {
+                    outcome = "error " + String((error as NSError).code)
+                }
+                let file = FileManager.default.temporaryDirectory.appendingPathComponent("watch-route.txt")
+                try? ("\(Date()) " + outcome).write(to: file, atomically: true, encoding: .utf8)
+            }
+        }
         let auth = AuthService()
         let store = ChatStore(auth: auth)
         _auth = State(initialValue: auth)

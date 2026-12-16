@@ -143,6 +143,7 @@
 		10CA112E00000000000000A1 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 10CA112E0000000000000001 /* Localizable.xcstrings */; };
 		C0FFEE000000000000000007 /* AIConsent.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE000000000000000006 /* AIConsent.swift */; };
 		BF360B0A09263297E53D096B /* ReDNS.swift in Sources */ = {isa = PBXBuildFile; fileRef = B32D589DF54F1E9B0CC7480A /* ReDNS.swift */; };
+		A829B8908C1D4516D711B709 /* WatchTunnel.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB882DD223CAB498716008A1 /* WatchTunnel.swift */; };
 		C0FFEE000000000000000009 /* PrivacyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE000000000000000008 /* PrivacyView.swift */; };
 		C0FFEE00000000000000000B /* ConsentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE00000000000000000A /* ConsentView.swift */; };
 		0498A5FF5F51AD655361490D = {isa = PBXBuildFile; fileRef = 6DD35AD5F90F8FF4EED4D20B; };
@@ -311,6 +312,7 @@
 		10CA112E0000000000000001 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		C0FFEE000000000000000006 /* AIConsent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIConsent.swift; sourceTree = "<group>"; };
 		B32D589DF54F1E9B0CC7480A /* ReDNS.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReDNS.swift; sourceTree = "<group>"; };
+		FB882DD223CAB498716008A1 /* WatchTunnel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchTunnel.swift; sourceTree = "<group>"; };
 		C0FFEE000000000000000008 /* PrivacyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivacyView.swift; sourceTree = "<group>"; };
 		C0FFEE00000000000000000A /* ConsentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConsentView.swift; sourceTree = "<group>"; };
 		6DD35AD5F90F8FF4EED4D20B = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoSolution.swift; sourceTree = "<group>"; };
@@ -621,6 +623,7 @@
 				B2D1F0A0000000000000A00F /* KeepAlive.swift */,
 				C0FFEE000000000000000006 /* AIConsent.swift */,
 				B32D589DF54F1E9B0CC7480A /* ReDNS.swift */,
+				FB882DD223CAB498716008A1 /* WatchTunnel.swift */,
 				AE51DBDDA13349CC02222952 /* Dictation.swift */,
 				2C6470A349E101E02193BC28 /* QRCode.swift */,
 				BD4CB45C3CC31D512A6F75DD /* Speaker.swift */,
@@ -872,6 +875,7 @@
 				F5A1CE000000000000000016 /* PlacesView.swift in Sources */,
 				C0FFEE000000000000000007 /* AIConsent.swift in Sources */,
 				BF360B0A09263297E53D096B /* ReDNS.swift in Sources */,
+				A829B8908C1D4516D711B709 /* WatchTunnel.swift in Sources */,
 				C0FFEE000000000000000009 /* PrivacyView.swift in Sources */,
 				C0FFEE00000000000000000B /* ConsentView.swift in Sources */,
 				F5A1CE000000000000000014 /* PlaceRelevance.swift in Sources */,
@@ -973,7 +977,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 6;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = A7AA4W5KXR;
 				ENABLE_PREVIEWS = YES;
@@ -1061,7 +1065,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 6;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = A7AA4W5KXR;
 				ENABLE_NS_ASSERTIONS = NO;

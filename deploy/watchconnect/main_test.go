@@ -87,3 +87,38 @@ func TestReDNSAdmission(t *testing.T) {
 		})
 	}
 }
+
+func TestTicketSingleUse(t *testing.T) {
+	g := gateway{slots: make(chan struct{}, 1)}
+	a, b := net.Pipe()
+	defer a.Close()
+	defer b.Close()
+	id := g.keep(a)
+	if len(id) != 48 || g.take("invalid") != nil || g.take(id) != a || g.take(id) != nil {
+		t.Fatal("ticket must be unique and single use")
+	}
+}
+
+func TestRelayRejectsInvalidRequests(t *testing.T) {
+	digest := sha256.Sum256([]byte("correct"))
+	g := gateway{digest: digest[:], slots: make(chan struct{}, 1)}
+	for _, tc := range []struct {
+		path, host, key string
+		status          int
+	}{
+		{"/v1/open", "auth.openai.com", "invalid", 403},
+		{"/v1/open", "other.example", "correct", 403},
+		{"/v1/open", "api.openai.com", "correct", 403},
+		{"/v1/send", "chatgpt.com", "correct", 410},
+		{"/v1/step", "chatgpt.com", "correct", 410},
+	} {
+		r := httptest.NewRequest(http.MethodPost, "https://dns.example.com"+tc.path, bytes.NewReader([]byte("invalid hello")))
+		r.Header.Set("X-Watch-Target", tc.host)
+		r.SetBasicAuth("watch", tc.key)
+		w := httptest.NewRecorder()
+		g.ServeHTTP(w, r)
+		if w.Code != tc.status || len(g.slots) != 0 {
+			t.Fatal(tc, w.Code)
+		}
+	}
+}

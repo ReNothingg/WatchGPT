@@ -1,6 +1,76 @@
 {
   "sourceLanguage" : "ru",
   "strings" : {
+    "Проверить вход" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check connection"
+          }
+        }
+      }
+    },
+    "Вход и ChatGPT доступны через ReDNS" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign-in and ChatGPT are reachable via ReDNS"
+          }
+        }
+      }
+    },
+    "Серверы доступны. Туннель ReDNS не подтверждён." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servers reachable. ReDNS tunnel unconfirmed."
+          }
+        }
+      }
+    },
+    "Сервер отклонил запрос. Проверьте доступ ReDNS." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Request denied. Check ReDNS access."
+          }
+        }
+      }
+    },
+    "Сервис OpenAI не ответил как ожидалось." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unexpected response from OpenAI."
+          }
+        }
+      }
+    },
+    "Соединение прервано. Повторите проверку." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connection interrupted. Try again."
+          }
+        }
+      }
+    },
+    "Не удалось подключиться к ReDNS." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unable to connect to ReDNS."
+          }
+        }
+      }
+    },
     "Ошибка TLS. Проверьте сеть часов." : {
       "localizations" : {
         "en" : {
@@ -11,52 +81,12 @@
         }
       }
     },
-    "Проверить DNS" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Check DNS"
-          }
-        }
-      }
-    },
     "Ключ ReDNS не установлен" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ReDNS key missing"
-          }
-        }
-      }
-    },
-    "ReDNS подтвердил запрос" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ReDNS confirmed the query"
-          }
-        }
-      }
-    },
-    "Запрос не дошёл до ReDNS. Проверьте Wi-Fi часов." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ReDNS did not see the query. Check Wi-Fi on the watch."
-          }
-        }
-      }
-    },
-    "Не удалось проверить ReDNS" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unable to check ReDNS"
           }
         }
       }

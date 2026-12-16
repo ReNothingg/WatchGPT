@@ -26,6 +26,7 @@ import (
 const localReDNS = "127.0.0.1:443"
 
 type gateway struct {
+	relay  relay
 	digest []byte
 	host   string
 	slots  chan struct{}
@@ -112,6 +113,10 @@ func helloFor(c net.Conn, r io.Reader, host string) []byte {
 }
 
 func (g *gateway) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	if r.Method == "POST" && r.TLS != nil && r.ProtoMajor == 1 {
+		g.post(w, r)
+		return
+	}
 	if r.Method != "CONNECT" || r.ProtoMajor != 1 || r.TLS == nil || r.Host != r.RequestURI || !allowed(r.Host) || r.ContentLength != 0 || len(r.TransferEncoding) > 0 {
 		http.Error(w, "forbidden", 403)
 		return
@@ -184,7 +189,7 @@ func main() {
 	transport := &http.Transport{DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
 		return (&net.Dialer{Timeout: 4 * time.Second}).DialContext(ctx, "tcp", localReDNS)
 	}}
-	g := &gateway{digest, host, make(chan struct{}, 24), &http.Client{Transport: transport, Timeout: 6 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
+	g := &gateway{relay{}, digest, host, make(chan struct{}, 24), &http.Client{Transport: transport, Timeout: 6 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
 	proto := new(http.Protocols)
 	proto.SetHTTP1(true)
 	srv := &http.Server{Addr: ":8443", Handler: g, Protocols: proto,

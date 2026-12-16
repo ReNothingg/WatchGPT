@@ -47,7 +47,7 @@ struct ReDNSControl: View {
                         guard !Task.isCancelled else { return }
                         result = "Вход и ChatGPT доступны через ReDNS"
                     } catch ReDNS.CheckError.unverified {
-                        result = "watchOS не подтвердила подключение через ReDNS"
+                        result = "Серверы доступны. Туннель ReDNS не подтверждён."
                     } catch ReDNS.CheckError.denied {
                         result = "Сервер отклонил запрос. Проверьте доступ ReDNS."
                     } catch ReDNS.CheckError.unavailable {

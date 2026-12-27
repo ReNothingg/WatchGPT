@@ -7,6 +7,9 @@ final class AIConsent {
     enum Service: String, CaseIterable, Identifiable {
         case openAI
         case anthropic
+        case apple
+
+        static var offered: [Service] { AppleModel.isAvailable ? allCases : [.openAI, .anthropic] }
 
         var id: String { rawValue }
 
@@ -14,6 +17,7 @@ final class AIConsent {
             switch self {
             case .openAI: return "OpenAI"
             case .anthropic: return "Anthropic"
+            case .apple: return "Apple"
             }
         }
 
@@ -21,6 +25,7 @@ final class AIConsent {
             switch self {
             case .openAI: return "ChatGPT"
             case .anthropic: return "Claude"
+            case .apple: return "Apple Intelligence"
             }
         }
 
@@ -28,6 +33,7 @@ final class AIConsent {
             switch self {
             case .openAI: return URL(string: "https://openai.com/policies/privacy-policy")!
             case .anthropic: return URL(string: "https://www.anthropic.com/legal/privacy")!
+            case .apple: return URL(string: "https://www.apple.com/legal/privacy/")!
             }
         }
 
@@ -45,6 +51,11 @@ final class AIConsent {
                     String(localized: "текст ваших вопросов и предыдущие сообщения открытого чата"),
                     String(localized: "фотографии, которые вы прикрепляете к вопросам"),
                     String(localized: "ваш API-ключ Anthropic"),
+                ]
+            case .apple:
+                return [
+                    String(localized: "текст ваших вопросов и предыдущие сообщения открытого чата"),
+                    String(localized: "фотографии, которые вы прикрепляете к вопросам"),
                 ]
             }
         }

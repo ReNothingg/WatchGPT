@@ -19,7 +19,7 @@ struct PrivacyView: View {
             }
 
             Section {
-                ForEach(AIConsent.Service.allCases) { service in
+                ForEach(AIConsent.Service.offered) { service in
                     HStack {
                         VStack(alignment: .leading, spacing: 1) {
                             Text(service.product)
@@ -82,7 +82,11 @@ struct PrivacyView: View {
             }
             Button("Отмена", role: .cancel) { pendingRevoke = nil }
         } message: {
-            Text(pendingRevoke == .openAI ? "Аккаунт ChatGPT будет отключён от часов." : "Ключ Anthropic будет удалён с часов.")
+            switch pendingRevoke {
+            case .openAI: Text("Аккаунт ChatGPT будет отключён от часов.")
+            case .anthropic: Text("Ключ Anthropic будет удалён с часов.")
+            default: Text("Модель Apple будет отключена.")
+            }
         }
         .confirmationDialog("Удалить все данные WatchGPT с часов?", isPresented: $confirmWipe) {
             Button("Удалить", role: .destructive) { wipe() }
@@ -111,12 +115,17 @@ struct PrivacyView: View {
                 store.provider = .chatgpt
                 store.publishWidget()
             }
+        case .apple:
+            if store.provider == .apple {
+                store.provider = .chatgpt
+                store.publishWidget()
+            }
         }
         WKHaptics.click()
     }
 
     private func wipe() {
-        if store.provider == .claude { store.provider = .chatgpt }
+        if store.provider != .chatgpt { store.provider = .chatgpt }
         auth.clearClaudeKey()
         auth.clearAPIKey()
         auth.signOut()

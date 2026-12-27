@@ -5,6 +5,7 @@ enum MathFormat {
         case text(String)
         case math(String)
         case code(String, String)
+        case drawing(String, closed: Bool)
         case table([[String]], [TableAlign])
         case list([ListItem])
         case quote(String)

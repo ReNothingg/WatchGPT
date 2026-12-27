@@ -57,12 +57,15 @@ struct ReasoningDisclosure: View {
             if showsLatest, let latest = steps.last {
                 let text = latest.title.isEmpty || latest.title == title ? latest.detail : latest.title
                 if let firstLine = text.split(whereSeparator: \.isNewline).first {
-                    MarkdownText(text: String(firstLine), scale: fontScale, live: isActive)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(2)
-                        .padding(.leading, 21)
-                        .id(latest.id)
-                        .transition(.opacity)
+                    HStack(alignment: .top, spacing: 6) {
+                        StepNumber(number: steps.count, active: isActive)
+                        MarkdownText(text: String(firstLine), style: .footnote, scale: fontScale, live: isActive)
+                            .foregroundStyle(Theme.accent)
+                            .lineLimit(2)
+                            .multilineTextAlignment(.leading)
+                    }
+                    .id(latest.id)
+                    .transition(.opacity)
                 }
             }
         }
@@ -71,13 +74,26 @@ struct ReasoningDisclosure: View {
 
     private var header: some View {
         HStack(spacing: 6) {
-            Image(systemName: icon)
-                .font(.system(size: 11, weight: .medium))
-                .frame(width: 15)
-                .symbolEffect(.pulse, isActive: isActive && !reduceMotion)
-                .accessibilityHidden(true)
-            MarkdownText(text: title, scale: fontScale)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            if isActive && icon == "sparkles" {
+                ThoughtConstellation()
+            } else {
+                Image(systemName: icon)
+                    .font(.system(size: 12, weight: .medium))
+                    .frame(width: isActive ? 20 : 15)
+                    .symbolEffect(.pulse, isActive: isActive && !reduceMotion)
+                    .accessibilityHidden(true)
+            }
+            if isActive {
+                Text(title)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Theme.link)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                MarkdownText(text: title, scale: fontScale)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
             if let startedAt {
                 Text(timerInterval: startedAt...Date.distantFuture, countsDown: false)
                     .font(.caption2.monospacedDigit())
@@ -96,6 +112,49 @@ struct ReasoningDisclosure: View {
     }
 }
 
+private struct ThoughtConstellation: View {
+    var body: some View {
+        LiveTimeline(role: .status, fps: 12) { date in
+            Canvas { context, size in
+                let t = date.timeIntervalSinceReferenceDate * 2.2
+                let center = CGPoint(x: size.width / 2, y: size.height / 2)
+                var links = Path()
+                for index in 0..<4 {
+                    let phase = Double(index) * .pi / 2
+                    let angle = phase + 0.32 * sin(t) + 0.4
+                    let pulse = 0.5 + 0.5 * cos(t * 1.6 - phase)
+                    let radius = 6 + 2 * pulse
+                    let point = CGPoint(x: center.x + radius * cos(angle), y: center.y + radius * sin(angle))
+                    links.move(to: center)
+                    links.addLine(to: point)
+                    let dot = CGRect(origin: point, size: .zero).insetBy(dx: -1.7, dy: -1.7)
+                    context.fill(Path(ellipseIn: dot), with: .color(Theme.link.opacity(0.5 + 0.5 * pulse)))
+                }
+                context.stroke(links, with: .color(Theme.link.opacity(0.6)), lineWidth: 1)
+                let core = CGRect(origin: center, size: .zero).insetBy(dx: -2.4, dy: -2.4)
+                context.fill(Path(ellipseIn: core), with: .color(.white))
+            }
+        }
+        .frame(width: 20, height: 20)
+        .accessibilityHidden(true)
+    }
+}
+
+private struct StepNumber: View {
+    let number: Int
+    let active: Bool
+
+    var body: some View {
+        Text(number, format: .number)
+            .font(.system(size: 11, weight: .semibold, design: .rounded))
+            .minimumScaleFactor(0.65)
+            .foregroundStyle(active ? Theme.onAccent : Theme.accent)
+            .frame(width: 20, height: 20)
+            .background(active ? Theme.link : Theme.raised, in: Circle())
+            .accessibilityLabel("Шаг \(number)")
+    }
+}
+
 struct ReasoningReader: View {
     let steps: [ReasoningStep]
     let fontScale: Double
@@ -105,22 +164,34 @@ struct ReasoningReader: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 12) {
-                    ForEach(steps) { step in
-                        if step.id != steps.first?.id {
-                            Divider()
-                                .accessibilityHidden(true)
-                        }
-                        VStack(alignment: .leading, spacing: 4) {
-                            if !step.title.isEmpty {
-                                MarkdownText(text: step.title, scale: fontScale)
+                LazyVStack(alignment: .leading, spacing: 0) {
+                    ForEach(Array(steps.enumerated()), id: \.element.id) { index, step in
+                        let last = index == steps.count - 1
+                        HStack(alignment: .top, spacing: 6) {
+                            StepNumber(number: index + 1, active: isActive && last)
+                            VStack(alignment: .leading, spacing: 4) {
+                                if !step.title.isEmpty {
+                                    MarkdownText(text: step.title, scale: fontScale)
+                                        .fontWeight(.semibold)
+                                }
+                                if !step.detail.isEmpty {
+                                    MarkdownText(text: step.detail, scale: fontScale, live: isActive && last)
+                                }
                             }
-                            if !step.detail.isEmpty {
-                                MarkdownText(text: step.detail, scale: fontScale, live: isActive && step.id == steps.last?.id)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        .padding(.bottom, last ? 0 : 14)
+                        .background(alignment: .leading) {
+                            if !last {
+                                Rectangle()
+                                    .fill(Theme.track)
+                                    .frame(width: 1)
+                                    .padding(.leading, 9.5)
+                                    .padding(.top, 20)
+                                    .accessibilityHidden(true)
                             }
                         }
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
                 .padding(.horizontal, 4)

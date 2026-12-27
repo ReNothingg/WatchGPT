@@ -34,12 +34,14 @@ struct GPTBadge: View {
     }
 }
 
-struct ClaudeBadge: View {
+struct ProviderBadge: View {
+    let provider: Provider
+
     var body: some View {
-        Image(systemName: "asterisk")
+        Image(systemName: provider.icon)
             .font(.system(size: 9, weight: .bold))
-            .foregroundStyle(Theme.claude)
-            .accessibilityLabel("Claude")
+            .foregroundStyle(provider == .claude ? Theme.claude : Theme.accent)
+            .accessibilityLabel(provider.title)
     }
 }
 

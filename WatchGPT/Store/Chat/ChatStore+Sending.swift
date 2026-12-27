@@ -47,7 +47,19 @@ extension ChatStore {
     }
 
     var consentService: AIConsent.Service {
-        provider == .claude ? .anthropic : .openAI
+        switch provider {
+        case .chatgpt: return .openAI
+        case .claude: return .anthropic
+        case .apple: return .apple
+        }
+    }
+
+    var canUseApple: Bool { AppleModel.isAvailable && AIConsent.shared.isGranted(.apple) }
+
+    func retryWithApple() {
+        guard !isBusy, canUseApple else { return }
+        provider = .apple
+        retry()
     }
 
     var canRefine: Bool {
@@ -67,7 +79,7 @@ extension ChatStore {
         question.versionIndex = versionIndex
         question.images = images
         question.photoSolution = photoSolution
-        let reply = ChatMessage(role: .assistant, text: "", claude: provider == .claude ? true : nil, photoSolution: photoSolution)
+        let reply = ChatMessage(role: .assistant, text: "", claude: provider == .claude ? true : nil, apple: provider == .apple ? true : nil, photoSolution: photoSolution)
         messages.append(question)
         messages.append(reply)
         widgetPending = WidgetPending(
@@ -77,8 +89,8 @@ extension ChatStore {
             chatID: conversationID
         )
         publishWidget()
-        scrollTarget = question.id
-        status = .thinking
+        scrollTarget = reply.id
+        status = .sending
         defaults.set(conversationID, forKey: Keys.resumableChatID)
         WKInterfaceDevice.current().play(.start)
         if answerNotifications, !siriRequest { AnswerNotifier.prepare() }

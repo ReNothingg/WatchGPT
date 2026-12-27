@@ -31,11 +31,19 @@ extension ChatStore {
         )
     }
 
+    func appleOptions(reasoningEffort: String?) -> AppleModelClient.Options {
+        AppleModelClient.Options(
+            effort: requestEffort(AppleModel.option, selected: reasoningEffort ?? appleEffort),
+            instructions: instructions(assistant: "an assistant") + solutionInstructions,
+            context: requestContext()
+        )
+    }
+
     private var solutionInstructions: String {
         guard messages.last(where: { $0.role == .user })?.photoSolution == true else { return "" }
         return """
 
-        For this photo, solve the problem shown. If it is illegible or contains multiple tasks, ask a short clarification instead of guessing. Put only the final result first, with units or all roots if needed. Write each solution step as a short paragraph in the chat. Prefer 2–5 steps and keep each formula narrow enough for a watch display. Keep the final result and sections in the language of the task if you can identify it.
+        For this photo, solve the problem shown. If it is illegible or contains multiple tasks, ask a short clarification instead of guessing. Put only the final result first, with units or all roots if needed. Write each solution step as a short paragraph in the chat. Prefer 2–5 steps and keep each formula narrow enough for a watch display. Keep the final result and sections in the language of the task if you can identify it. If the task is about a graph, projections, forces or a figure, include a draw block with the solution.
         """
     }
 
@@ -72,6 +80,6 @@ extension ChatStore {
         split long derivations into several \\[ … \\] lines, avoid wide matrices, never put formulas in code blocks. \
         Simple chemistry like H₂O can stay as plain text. \
         Locale: \(Locale.current.identifier).
-        """
+        """ + (siriRequest ? "" : DrawingGuide.instructions)
     }
 }

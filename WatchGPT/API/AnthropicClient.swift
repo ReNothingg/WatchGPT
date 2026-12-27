@@ -199,6 +199,7 @@ struct AnthropicClient: Sendable {
                     case "server_tool_use":
                         continuation.yield(.searching)
                     case "web_search_tool_result":
+                        continuation.yield(.searchFinished)
                         for result in block["content"] as? [[String: Any]] ?? [] {
                             guard let source = ChatMessage.Source(url: result["url"] as? String, title: result["title"] as? String),
                                   !state.results.contains(source) else { continue }

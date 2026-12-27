@@ -15,7 +15,9 @@ struct AskEntry: TimelineEntry {
                 dates.append(reset.addingTimeInterval(1))
             }
         }
-        return Timeline(entries: dates.sorted().map { AskEntry(date: $0, snapshot: snapshot) }, policy: .never)
+        // Re-read the shared snapshot even if WidgetKit deferred an explicit reload.
+        let policy: TimelineReloadPolicy = snapshot.signedIn ? .after(now.addingTimeInterval(30 * 60)) : .never
+        return Timeline(entries: Set(dates).sorted().map { AskEntry(date: $0, snapshot: snapshot) }, policy: policy)
     }
 }
 

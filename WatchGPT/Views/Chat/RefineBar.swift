@@ -9,6 +9,12 @@ struct RefineBar: View {
         HStack(spacing: 6) {
             chip(.shorter)
             chip(.longer)
+            if store.messages.last?.hasDrawing != true {
+                SmallCircleButton(icon: ChatMessage.Refinement.draw.icon, label: String(localized: "Нарисовать")) {
+                    WKHaptics.click()
+                    store.refine(.draw)
+                }
+            }
             SmallCircleButton(icon: "flag", label: String(localized: "Пожаловаться на ответ")) {
                 confirmReport = true
             }

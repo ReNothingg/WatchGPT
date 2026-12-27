@@ -42,10 +42,19 @@ WatchGPT хранит адрес ReDNS с ключом устройства в K
 - записи голоса, если для распознавания выбран ChatGPT или OpenAI API;
 - токен входа в ваш аккаунт ChatGPT или ваш API-ключ OpenAI.
 
+После входа и согласия на использование OpenAI часы могут в фоне запрашивать остаток лимитов ChatGPT.
+Для этой проверки используется токен аккаунта. Текст чата, фотографии и записи голоса в запрос не входят.
+
 **Anthropic (Claude)**, только если вы добавили ключ и включили режим Claude, получает:
 - текст ваших вопросов и предыдущие сообщения открытого чата;
 - фотографии, прикреплённые к этим вопросам;
 - ваш API-ключ Anthropic.
+
+**Apple (Private Cloud Compute)**, только если эта модель есть в вашей сборке и вы её включили, получает:
+- текст ваших вопросов и предыдущие сообщения открытого чата;
+- фотографии, прикреплённые к этим вопросам.
+
+Apple обрабатывает их по [своей политике](https://www.apple.com/legal/privacy/).
 
 Данные передаются с часов по HTTPS. Дальше их обрабатывают OpenAI и Anthropic по своим правилам:
 - [Политика конфиденциальности OpenAI](https://openai.com/policies/privacy-policy)
@@ -98,7 +107,9 @@ messages of the open chat, voice recordings (if OpenAI/ChatGPT transcription is 
 credentials are sent from the watch over HTTPS to OpenAI and, if you enable Claude mode, to
 Anthropic. They process it under the
 [OpenAI Privacy Policy](https://openai.com/policies/privacy-policy) and the
-[Anthropic Privacy Policy](https://www.anthropic.com/legal/privacy).
+[Anthropic Privacy Policy](https://www.anthropic.com/legal/privacy). If your build includes the Apple model and you
+enable it, questions, attached photos and previous messages of the open chat are sent to Apple Private Cloud Compute under the
+[Apple Privacy Policy](https://www.apple.com/legal/privacy/).
 
 **Control:** revoke consent or erase all data in *Settings → Privacy*, or delete the app. Data held by
 OpenAI or Anthropic can be deleted through their own privacy portals.

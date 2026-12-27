@@ -1,96 +1,6 @@
 {
   "sourceLanguage" : "ru",
   "strings" : {
-    "Проверить вход" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Check connection"
-          }
-        }
-      }
-    },
-    "Вход и ChatGPT доступны через ReDNS" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sign-in and ChatGPT are reachable via ReDNS"
-          }
-        }
-      }
-    },
-    "Серверы доступны. Туннель ReDNS не подтверждён." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Servers reachable. ReDNS tunnel unconfirmed."
-          }
-        }
-      }
-    },
-    "Сервер отклонил запрос. Проверьте доступ ReDNS." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Request denied. Check ReDNS access."
-          }
-        }
-      }
-    },
-    "Сервис OpenAI не ответил как ожидалось." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unexpected response from OpenAI."
-          }
-        }
-      }
-    },
-    "Соединение прервано. Повторите проверку." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Connection interrupted. Try again."
-          }
-        }
-      }
-    },
-    "Не удалось подключиться к ReDNS." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unable to connect to ReDNS."
-          }
-        }
-      }
-    },
-    "Ошибка TLS. Проверьте сеть часов." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "TLS failed. Check the watch’s connection."
-          }
-        }
-      }
-    },
-    "Ключ ReDNS не установлен" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ReDNS key missing"
-          }
-        }
-      }
-    },
     "" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -2081,6 +1991,17 @@
         }
       }
     },
+    "Вход и ChatGPT доступны через ReDNS" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign-in and ChatGPT are reachable via ReDNS"
+          }
+        }
+      }
+    },
     "Вход по коду недоступен. Включите «Device code» для Codex в настройках безопасности ChatGPT." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3434,6 +3355,16 @@
         }
       }
     },
+    "Ключ ReDNS не установлен" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ReDNS key missing"
+          }
+        }
+      }
+    },
     "Ключ берётся из вашего входа в ChatGPT. Распознавание оплачивается с API-баланса OpenAI: около $0.0045 за минуту (быстрая модель — $0.003)." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -4316,6 +4247,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось определить место. Попробуйте ещё раз."
+          }
+        }
+      }
+    },
+    "Не удалось подключиться к ReDNS." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unable to connect to ReDNS."
           }
         }
       }
@@ -5563,6 +5505,17 @@
         }
       }
     },
+    "Ошибка TLS. Проверьте сеть часов." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TLS failed. Check the watch’s connection."
+          }
+        }
+      }
+    },
     "Ошибка входа (%lld). %@" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -6357,6 +6310,17 @@
         }
       }
     },
+    "Проверить вход" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check connection"
+          }
+        }
+      }
+    },
     "Проверить ключ" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -7121,6 +7085,39 @@
         }
       }
     },
+    "Сервер отклонил запрос. Проверьте доступ ReDNS." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Request denied. Check ReDNS access."
+          }
+        }
+      }
+    },
+    "Серверы доступны. Туннель ReDNS не подтверждён." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servers reachable. ReDNS tunnel unconfirmed."
+          }
+        }
+      }
+    },
+    "Сервис OpenAI не ответил как ожидалось." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unexpected response from OpenAI."
+          }
+        }
+      }
+    },
     "Сессия ChatGPT истекла. Подключите аккаунт заново." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -7138,22 +7135,6 @@
         }
       }
     },
-    "Сканируйте телефоном и введите код" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scan with your phone and enter the code"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сканируйте телефоном и введите код"
-          }
-        }
-      }
-    },
     "Сканируйте камерой iPhone" : {
       "localizations" : {
         "en" : {
@@ -7166,6 +7147,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сканируйте камерой iPhone"
+          }
+        }
+      }
+    },
+    "Сканируйте телефоном и введите код" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan with your phone and enter the code"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сканируйте телефоном и введите код"
           }
         }
       }
@@ -7421,6 +7418,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сначала разрешите передачу вопросов ИИ-сервису в приложении WatchGPT."
+          }
+        }
+      }
+    },
+    "Соединение прервано. Повторите проверку." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connection interrupted. Try again."
           }
         }
       }
@@ -8343,6 +8351,276 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Язык"
+          }
+        }
+      }
+    },
+    "Не удалось обновить лимиты" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t update limits"
+          }
+        }
+      }
+    },
+    "Обновлено %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Updated %@"
+          }
+        }
+      }
+    },
+    "Шаг %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Step %lld"
+          }
+        }
+      }
+    },
+    "Обычный" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regular"
+          }
+        }
+      }
+    },
+    "Маленький" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Small"
+          }
+        }
+      }
+    },
+    "Размер рисунков" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drawing size"
+          }
+        }
+      }
+    },
+    "Отправляю" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sending"
+          }
+        }
+      }
+    },
+    "Рисую…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drawing…"
+          }
+        }
+      }
+    },
+    "Чертёж" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drawing"
+          }
+        }
+      }
+    },
+    "Открыть чертёж на весь экран" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the drawing full screen"
+          }
+        }
+      }
+    },
+    "Точка на графике: %@; %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Point on the graph: %1$@; %2$@"
+          }
+        }
+      }
+    },
+    "Закончить просмотр точек" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop reading points"
+          }
+        }
+      }
+    },
+    "Точки на графике" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read points on the graph"
+          }
+        }
+      }
+    },
+    "Нарисуй" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Draw it"
+          }
+        }
+      }
+    },
+    "Нарисовать" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Draw"
+          }
+        }
+      }
+    },
+    "Private Cloud Compute, без поиска, дневной лимит Apple" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Private Cloud Compute, no search, daily Apple limit"
+          }
+        }
+      }
+    },
+    "Модель Apple сейчас недоступна. Выберите другую модель." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Apple model is unavailable right now. Choose another model."
+          }
+        }
+      }
+    },
+    "Лимит модели Apple исчерпан. Сброс %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple model limit reached. Resets %@."
+          }
+        }
+      }
+    },
+    "Дневной лимит модели Apple исчерпан." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The daily Apple model limit is used up."
+          }
+        }
+      }
+    },
+    "Модель Apple перегружена. Попробуйте чуть позже." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Apple model is busy. Try again a little later."
+          }
+        }
+      }
+    },
+    "Чат слишком длинный для модели Apple. Начните новый чат." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This chat is too long for the Apple model. Start a new chat."
+          }
+        }
+      }
+    },
+    "Модель Apple отказалась отвечать на этот вопрос." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Apple model declined to answer this question."
+          }
+        }
+      }
+    },
+    "Модель Apple не поддерживает этот язык." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Apple model doesn't support this language."
+          }
+        }
+      }
+    },
+    "Модель Apple будет отключена." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Apple model will be turned off."
+          }
+        }
+      }
+    },
+    "Спросить модель Apple" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask the Apple model"
+          }
+        }
+      }
+    },
+    "Включить" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on"
+          }
+        }
+      }
+    },
+    "Модель Apple с дневным лимитом" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple model with a daily limit"
           }
         }
       }

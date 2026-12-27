@@ -53,6 +53,7 @@ struct SettingsView: View {
                 ReDNSControl()
 
                 AnswerFontCard(scale: $store.answerFontScale)
+                AnswerDrawingSizeCard()
 
                 SettingsCard {
                     NavigationLink(value: Route.voice) {

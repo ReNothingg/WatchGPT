@@ -52,6 +52,33 @@ struct MessageRow: View, Equatable {
         ReasoningFormat.steps(from: message.reasoning ?? "")
     }
 
+    private var activity: (title: String, icon: String) {
+        switch store.status {
+        case .sending: return (String(localized: "Отправляю"), "paperplane")
+        case .searching: return (String(localized: "Ищу в интернете"), "globe")
+        default:
+            let title = message.reasoning?.isEmpty == false ? String(localized: "Думаю") : String(localized: "Готовлю ответ")
+            return (title, "sparkles")
+        }
+    }
+
+    private func retryButton(_ title: LocalizedStringKey, icon: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 4) {
+                Image(systemName: icon)
+                    .font(.system(size: 11, weight: .semibold))
+                Text(title)
+                    .font(.caption2.weight(.medium))
+            }
+            .foregroundStyle(.white)
+            .padding(.horizontal, 10)
+            .frame(height: 28)
+            .glassBackground(Capsule(), interactive: true)
+        }
+        .buttonStyle(.plain)
+        .disabled(store.isBusy)
+    }
+
     @ViewBuilder
     private var content: some View {
         switch message.role {
@@ -64,26 +91,13 @@ struct MessageRow: View, Equatable {
                         .font(.footnote)
                         .foregroundStyle(.orange)
                     if isLast {
-                        Button {
-                            store.retry()
-                        } label: {
-                            HStack(spacing: 4) {
-                                Image(systemName: "arrow.clockwise")
-                                    .font(.system(size: 11, weight: .semibold))
-                                Text("Повторить")
-                                    .font(.caption2.weight(.medium))
-                            }
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 10)
-                            .frame(height: 28)
-                            .glassBackground(Capsule(), interactive: true)
+                        if message.limitReached == true, store.provider == .chatgpt, store.canUseApple {
+                            retryButton("Спросить модель Apple", icon: "apple.logo") { store.retryWithApple() }
                         }
-                        .buttonStyle(.plain)
-                        .disabled(store.isBusy)
+                        retryButton("Повторить", icon: "arrow.clockwise") { store.retry() }
                     }
                 }
             } else if message.text.isEmpty && isLast && store.isBusy {
-                let searching = store.status == .searching
                 if store.status == .waitingForNetwork {
                     VStack(alignment: .leading, spacing: 2) {
                         Label("Нет сети", systemImage: "wifi.slash")
@@ -95,17 +109,18 @@ struct MessageRow: View, Equatable {
                     }
                     .transition(.opacity)
                 } else if isLuminanceReduced {
-                    Label(searching ? "Ищу в интернете…" : "Готовлю ответ…", systemImage: searching ? "globe" : "ellipsis")
+                    Label(activity.title, systemImage: activity.icon)
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 } else {
                     ReasoningDisclosure(
-                        title: searching ? String(localized: "Ищу в интернете") : String(localized: "Готовлю ответ"),
-                        icon: searching ? "globe" : "sparkles",
+                        title: activity.title,
+                        icon: activity.icon,
                         steps: reasoningSteps,
                         fontScale: fontScale,
                         showsLatest: true,
-                        isActive: true
+                        isActive: true,
+                        startedAt: min(message.date, .now)
                     ) {
                         showingReasoning = true
                     }
@@ -174,7 +189,7 @@ private struct MessageReasoningReader: View {
         ReasoningReader(
             steps: ReasoningFormat.steps(from: message?.reasoning ?? ""),
             fontScale: store.answerFontScale,
-            isActive: store.isBusy && store.messages.last?.id == messageID
+            isActive: store.isBusy && message?.text.isEmpty == true && store.messages.last?.id == messageID
         )
     }
 }

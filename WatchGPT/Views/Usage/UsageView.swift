@@ -29,6 +29,17 @@ struct UsageView: View {
                             .font(.caption2)
                             .foregroundStyle(Theme.secondaryText)
                     }
+                    if usage.updatedAt != .distantPast {
+                        let today = Calendar.current.isDateInToday(usage.updatedAt)
+                        Text("Обновлено \(usage.updatedAt.formatted(date: today ? .omitted : .abbreviated, time: .shortened))")
+                            .font(.caption2)
+                            .foregroundStyle(Theme.secondaryText)
+                    }
+                    if store.usageError != nil {
+                        Label("Не удалось обновить лимиты", systemImage: "exclamationmark.triangle")
+                            .font(.caption2)
+                            .foregroundStyle(.orange)
+                    }
                 } else if let error = store.usageError {
                     Text(error)
                         .font(.footnote)

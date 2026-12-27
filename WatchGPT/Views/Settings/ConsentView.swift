@@ -19,7 +19,7 @@ struct ConsentView: View {
                     .frame(maxWidth: .infinity)
                     .multilineTextAlignment(.center)
 
-                ReDNSControl()
+                if service == .openAI { ReDNSControl() }
 
                 Text("Ответы готовит сторонний ИИ-сервис \(service.product) компании \(service.company). Чтобы он ответил, WatchGPT отправит ему:")
                     .font(.caption2)

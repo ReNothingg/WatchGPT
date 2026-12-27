@@ -29,7 +29,7 @@ extension ChatStore {
         messages[index].text = Self.reportedPlaceholder
         saveConversation()
         publishWidget()
-        DiagnosticsLog.shared.record(.answer, message: String(localized: "Пользователь пожаловался на ответ"), detail: messages[index].claude == true ? "Claude" : "ChatGPT")
+        DiagnosticsLog.shared.record(.answer, message: String(localized: "Пользователь пожаловался на ответ"), detail: messages[index].provider.title)
     }
 
     func switchVersion(_ id: UUID, by step: Int) {

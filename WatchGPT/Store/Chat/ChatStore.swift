@@ -8,7 +8,7 @@ import WidgetKit
 @MainActor
 @Observable
 final class ChatStore {
-    enum Status: Equatable { case idle, waitingForNetwork, thinking, searching, streaming }
+    enum Status: Equatable { case idle, sending, waitingForNetwork, thinking, searching, streaming }
 
     let auth: AuthService
     let speaker = Speaker()
@@ -52,10 +52,22 @@ final class ChatStore {
     }
     var claudeEffort: String { didSet { defaults.set(claudeEffort, forKey: Keys.claudeEffort) } }
 
+    var appleEffort: String { didSet { defaults.set(appleEffort, forKey: Keys.appleEffort) } }
+
     var effort: String {
-        get { provider == .claude ? claudeEffort : gptEffort }
+        get {
+            switch provider {
+            case .chatgpt: return gptEffort
+            case .claude: return claudeEffort
+            case .apple: return appleEffort
+            }
+        }
         set {
-            if provider == .claude { claudeEffort = newValue } else { gptEffort = newValue }
+            switch provider {
+            case .chatgpt: gptEffort = newValue
+            case .claude: claudeEffort = newValue
+            case .apple: appleEffort = newValue
+            }
         }
     }
     var webSearch: Bool { didSet { defaults.set(webSearch, forKey: Keys.webSearch) } }
@@ -142,6 +154,8 @@ final class ChatStore {
     @ObservationIgnored var lastStreamActivity = Date.now
     @ObservationIgnored var siriRequest = false
     @ObservationIgnored var lastMetaRefresh: Date?
+    @ObservationIgnored var scheduledUsageRefresh: Date?
+    @ObservationIgnored var usageRequestID: UUID?
     @ObservationIgnored var publishedWidget: WidgetSnapshot?
     @ObservationIgnored var historyLoaded = false
     @ObservationIgnored var deletedBeforeLoad: Set<String> = []
@@ -159,7 +173,12 @@ final class ChatStore {
         selectedModelSlug = d.string(forKey: Keys.model) ?? ModelOption.fallback[0].slug
         gptEffort = d.string(forKey: Keys.effort) ?? "low"
         let savedProvider = d.string(forKey: Keys.provider).flatMap(Provider.init(rawValue:)) ?? .chatgpt
-        provider = savedProvider == .claude && (!auth.hasClaudeKey || !AIConsent.shared.isGranted(.anthropic)) ? .chatgpt : savedProvider
+        switch savedProvider {
+        case .chatgpt: provider = .chatgpt
+        case .claude: provider = auth.hasClaudeKey && AIConsent.shared.isGranted(.anthropic) ? .claude : .chatgpt
+        case .apple: provider = AppleModel.isAvailable && AIConsent.shared.isGranted(.apple) ? .apple : .chatgpt
+        }
+        appleEffort = d.string(forKey: Keys.appleEffort) ?? AppleModel.option.defaultEffort ?? "low"
         claudeModelSlug = d.string(forKey: Keys.claudeModel) ?? ModelOption.claudeFallback[0].slug
         claudeEffort = d.string(forKey: Keys.claudeEffort) ?? "low"
         webSearch = d.object(forKey: Keys.webSearch) as? Bool ?? true
@@ -212,20 +231,39 @@ final class ChatStore {
         claudeModels.first { $0.slug == claudeModelSlug } ?? claudeModels.first ?? ModelOption.claudeFallback[0]
     }
 
-    var selectedModel: ModelOption { provider == .claude ? claudeModel : gptModel }
+    var selectedModel: ModelOption {
+        switch provider {
+        case .chatgpt: return gptModel
+        case .claude: return claudeModel
+        case .apple: return AppleModel.option
+        }
+    }
+
+    func models(of provider: Provider) -> [ModelOption] {
+        switch provider {
+        case .chatgpt: return models
+        case .claude: return claudeModels
+        case .apple: return [AppleModel.option]
+        }
+    }
 
     func select(_ model: ModelOption, provider: Provider) {
-        if provider == .claude {
-            claudeModelSlug = model.slug
-        } else {
-            selectedModelSlug = model.slug
+        switch provider {
+        case .chatgpt: selectedModelSlug = model.slug
+        case .claude: claudeModelSlug = model.slug
+        case .apple: break
         }
         self.provider = provider
         publishWidget()
     }
 
     func isSelected(_ model: ModelOption, provider: Provider) -> Bool {
-        self.provider == provider && model.slug == (provider == .claude ? claudeModelSlug : selectedModelSlug)
+        guard self.provider == provider else { return false }
+        switch provider {
+        case .chatgpt: return model.slug == selectedModelSlug
+        case .claude: return model.slug == claudeModelSlug
+        case .apple: return true
+        }
     }
 
     var isBusy: Bool { status != .idle }

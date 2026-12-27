@@ -22,6 +22,9 @@ struct MathRichText: View {
                             .equatable()
                     case let .code(lang, code):
                         CodeBlockView(language: lang, code: code, fontSize: fontSize)
+                    case let .drawing(source, closed):
+                        DrawingBlockView(source: source, closed: closed, fontSize: fontSize, live: live)
+                            .equatable()
                     case let .table(rows, aligns):
                         TableBlockView(rows: rows, aligns: aligns, fontSize: fontSize)
                     case let .list(items):

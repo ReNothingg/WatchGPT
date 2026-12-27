@@ -22,6 +22,7 @@ extension ChatStore {
         static let provider = "settings.provider"
         static let claudeModel = "settings.claudeModel"
         static let claudeEffort = "settings.claudeEffort"
+        static let appleEffort = "settings.appleEffort"
         static let claudeModels = "cache.claudeModels"
         static let claudeModelsFetchedAt = "cache.claudeModelsFetchedAt"
         static let resumableChatID = "state.resumableChatID"

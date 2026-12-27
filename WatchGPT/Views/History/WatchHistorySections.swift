@@ -96,8 +96,8 @@ struct LatestChatCard: View {
                     if chat.isFromGPT {
                         GPTBadge()
                             .padding(.leading, 2)
-                    } else if chat.isClaude {
-                        ClaudeBadge()
+                    } else if chat.provider != .chatgpt {
+                        ProviderBadge(provider: chat.provider)
                             .padding(.leading, 2)
                     }
                     Spacer(minLength: 4)
@@ -139,8 +139,8 @@ struct ChatRow: View {
                     }
                     if chat.isFromGPT {
                         GPTBadge()
-                    } else if chat.isClaude {
-                        ClaudeBadge()
+                    } else if chat.provider != .chatgpt {
+                        ProviderBadge(provider: chat.provider)
                     }
                     Text(ChatDate.short(chat.updatedAt))
                         .foregroundStyle(isOpen ? Theme.accent : Theme.secondaryText)

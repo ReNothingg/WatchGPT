@@ -148,6 +148,16 @@
 		C0FFEE00000000000000000B /* ConsentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE00000000000000000A /* ConsentView.swift */; };
 		0498A5FF5F51AD655361490D = {isa = PBXBuildFile; fileRef = 6DD35AD5F90F8FF4EED4D20B; };
 		CBFCB9268DF760F080F6BE22 = {isa = PBXBuildFile; fileRef = A1C7E5D7FCEE4741626ACA5F; };
+		53913DEA77DC9C0A910BC4D5 /* Drawing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D16C8EBAA523D3302E8AFB7 /* Drawing.swift */; };
+		B93F101103804FDC4F578065 /* DrawExpression.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48C881B2AD1F412435D176C3 /* DrawExpression.swift */; };
+		95AA51B525B06FEA2A7F4E6F /* DrawingParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15E10EFF8AAD52285523B5F /* DrawingParser.swift */; };
+		808349BA9B6AA1B1E4FB34F2 /* DrawingSpace.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FB3765CE68F0C5A394CD9AF /* DrawingSpace.swift */; };
+		E06F46EFF75EE70255420839 /* DrawingLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E7C41FB4F0A7C0F06FBBABB /* DrawingLabel.swift */; };
+		B6350730F1953427D4441758 /* DrawingCanvas.swift in Sources */ = {isa = PBXBuildFile; fileRef = 424A2C3A30D3734762CBE5B6 /* DrawingCanvas.swift */; };
+		7C4754471B27983850DFDE98 /* DrawingBlockView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1358208EBF4D9669E365E11 /* DrawingBlockView.swift */; };
+		E285CE2DFFE90387DBD21A36 /* DrawingViewer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C89CB67E500519161EA7082 /* DrawingViewer.swift */; };
+		1BAC085E336033A13898A4C5 /* AppleModelClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DB410F6ADCB2BCDB87F6E22 /* AppleModelClient.swift */; };
+		7DBD57B9FFC69D1F32C04500 /* DrawingGuide.swift in Sources */ = {isa = PBXBuildFile; fileRef = 719B4337600F07214EC0A378 /* DrawingGuide.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -317,9 +327,31 @@
 		C0FFEE00000000000000000A /* ConsentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConsentView.swift; sourceTree = "<group>"; };
 		6DD35AD5F90F8FF4EED4D20B = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoSolution.swift; sourceTree = "<group>"; };
 		A1C7E5D7FCEE4741626ACA5F = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttachmentViewer.swift; sourceTree = "<group>"; };
+		3D16C8EBAA523D3302E8AFB7 /* Drawing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Drawing.swift; sourceTree = "<group>"; };
+		48C881B2AD1F412435D176C3 /* DrawExpression.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrawExpression.swift; sourceTree = "<group>"; };
+		D15E10EFF8AAD52285523B5F /* DrawingParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrawingParser.swift; sourceTree = "<group>"; };
+		9FB3765CE68F0C5A394CD9AF /* DrawingSpace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrawingSpace.swift; sourceTree = "<group>"; };
+		0E7C41FB4F0A7C0F06FBBABB /* DrawingLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrawingLabel.swift; sourceTree = "<group>"; };
+		424A2C3A30D3734762CBE5B6 /* DrawingCanvas.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrawingCanvas.swift; sourceTree = "<group>"; };
+		B1358208EBF4D9669E365E11 /* DrawingBlockView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrawingBlockView.swift; sourceTree = "<group>"; };
+		8C89CB67E500519161EA7082 /* DrawingViewer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrawingViewer.swift; sourceTree = "<group>"; };
+		5DB410F6ADCB2BCDB87F6E22 /* AppleModelClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleModelClient.swift; sourceTree = "<group>"; };
+		719B4337600F07214EC0A378 /* DrawingGuide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrawingGuide.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
+		378FC7CDD0293C411A9D8D8A /* Drawing */ = {
+			isa = PBXGroup;
+			children = (
+				3D16C8EBAA523D3302E8AFB7 /* Drawing.swift */,
+				48C881B2AD1F412435D176C3 /* DrawExpression.swift */,
+				D15E10EFF8AAD52285523B5F /* DrawingParser.swift */,
+				9FB3765CE68F0C5A394CD9AF /* DrawingSpace.swift */,
+				0E7C41FB4F0A7C0F06FBBABB /* DrawingLabel.swift */,
+			);
+			path = Drawing;
+			sourceTree = "<group>";
+		};
 		52FD0B41AFC1595E96E1DFAB /* History */ = {
 			isa = PBXGroup;
 			children = (
@@ -483,6 +515,9 @@
 		579521B7A369F88A3737713E /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				8C89CB67E500519161EA7082 /* DrawingViewer.swift */,
+				B1358208EBF4D9669E365E11 /* DrawingBlockView.swift */,
+				424A2C3A30D3734762CBE5B6 /* DrawingCanvas.swift */,
 				F2E1D0C9B8A7F6E5D4C3B2A1 /* CodeBlockView.swift */,
 				2B23F85FF1C3A98FC484F809 /* MathRichText.swift */,
 				4A9A70D1F82C36A3FC24DA01 /* DisplayMath.swift */,
@@ -498,6 +533,7 @@
 		597911014A2122F97143829F /* Formatting */ = {
 			isa = PBXGroup;
 			children = (
+				378FC7CDD0293C411A9D8D8A /* Drawing */,
 				68B0B96675C5305620AC8BD0 /* MathFormat.swift */,
 				579521B7A369F88A3737713E /* Views */,
 				E72A97583FAF232D5760D6B2 /* Math */,
@@ -635,6 +671,8 @@
 		DD2CAB55D9DF10D66CE053F4 /* API */ = {
 			isa = PBXGroup;
 			children = (
+				719B4337600F07214EC0A378 /* DrawingGuide.swift */,
+				5DB410F6ADCB2BCDB87F6E22 /* AppleModelClient.swift */,
 				A1C1A0DE5EC1A0DE00000001 /* AnthropicClient.swift */,
 				682A57EB1B6946F973FB7A81 /* ChatGPTClient.swift */,
 				E7C1A0DE00000000000000C2 /* ClientVersion.swift */,
@@ -912,6 +950,16 @@
 				5F6F8BEC1F5BF71993E76856 /* Keychain.swift in Sources */,
 				1FDC136DB8A01E9D4618C7A7 /* MathFormat.swift in Sources */,
 				A1B2C3D4E5F6A7B8C9D0E1F2 /* CodeBlockView.swift in Sources */,
+				7DBD57B9FFC69D1F32C04500 /* DrawingGuide.swift in Sources */,
+				1BAC085E336033A13898A4C5 /* AppleModelClient.swift in Sources */,
+				E285CE2DFFE90387DBD21A36 /* DrawingViewer.swift in Sources */,
+				7C4754471B27983850DFDE98 /* DrawingBlockView.swift in Sources */,
+				B6350730F1953427D4441758 /* DrawingCanvas.swift in Sources */,
+				E06F46EFF75EE70255420839 /* DrawingLabel.swift in Sources */,
+				808349BA9B6AA1B1E4FB34F2 /* DrawingSpace.swift in Sources */,
+				95AA51B525B06FEA2A7F4E6F /* DrawingParser.swift in Sources */,
+				B93F101103804FDC4F578065 /* DrawExpression.swift in Sources */,
+				53913DEA77DC9C0A910BC4D5 /* Drawing.swift in Sources */,
 				92A2A06CDAA8FE5A42C21CA0 /* OAuth.swift in Sources */,
 				0349AE85BDED53E50925F9E2 /* PairingView.swift in Sources */,
 				7E790F41F9537B8B0C3344BC /* QRCode.swift in Sources */,
@@ -1114,7 +1162,10 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = WatchGPT/WatchGPT.entitlements;
+				APPLE_PCC = NO;
+				CODE_SIGN_ENTITLEMENTS = "$(WATCHGPT_ENTITLEMENTS_$(APPLE_PCC))";
+				WATCHGPT_ENTITLEMENTS_NO = WatchGPT/WatchGPT.entitlements;
+				WATCHGPT_ENTITLEMENTS_YES = "WatchGPT/WatchGPT-PCC.entitlements";
 				INFOPLIST_FILE = WatchGPT/Info.plist;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_ID_BASE).watchkitapp";
 				PRODUCT_NAME = WatchGPT;
@@ -1130,7 +1181,10 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = WatchGPT/WatchGPT.entitlements;
+				APPLE_PCC = NO;
+				CODE_SIGN_ENTITLEMENTS = "$(WATCHGPT_ENTITLEMENTS_$(APPLE_PCC))";
+				WATCHGPT_ENTITLEMENTS_NO = WatchGPT/WatchGPT.entitlements;
+				WATCHGPT_ENTITLEMENTS_YES = "WatchGPT/WatchGPT-PCC.entitlements";
 				INFOPLIST_FILE = WatchGPT/Info.plist;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_ID_BASE).watchkitapp";
 				PRODUCT_NAME = WatchGPT;

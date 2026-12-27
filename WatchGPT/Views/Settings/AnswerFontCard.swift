@@ -116,3 +116,43 @@ struct FontScaleSlider: View {
         .accessibilityLabel(label)
     }
 }
+
+struct AnswerDrawingSizeCard: View {
+    @AppStorage(AnswerDrawingSize.key) private var selection = AnswerDrawingSize.compact
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Размер рисунков")
+                .font(.footnote)
+            HStack(spacing: 4) {
+                ForEach(AnswerDrawingSize.allCases, id: \.self) { size in
+                    let selected = selection == size
+                    Button {
+                        guard !selected else { return }
+                        selection = size
+                        WKHaptics.click()
+                    } label: {
+                        VStack(spacing: 2) {
+                            Image(systemName: "chart.xyaxis.line")
+                                .font(.system(size: size == .compact ? 13 : 19))
+                                .frame(height: 22)
+                            Text(size.title)
+                                .font(.caption2.weight(.medium))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 46)
+                        .foregroundStyle(selected ? Theme.onAccent : Theme.accent)
+                        .background(selected ? Theme.accent : Theme.raised, in: RoundedRectangle(cornerRadius: 10))
+                    }
+                    .buttonStyle(PressableStyle(scale: 0.96))
+                    .accessibilityLabel(size.title)
+                    .accessibilityAddTraits(selected ? .isSelected : [])
+                }
+            }
+        }
+        .padding(9)
+        .glassBackground(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .accessibilityElement(children: .contain)
+    }
+}

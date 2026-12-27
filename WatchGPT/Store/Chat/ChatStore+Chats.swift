@@ -22,8 +22,11 @@ extension ChatStore {
         messages = chat.messages
         scrollTarget = messages.last(where: { $0.role == .user })?.id
         if let answer = chat.messages.last(where: { $0.role == .assistant && !$0.isError }) {
-            let answeredBy: Provider = answer.claude == true ? .claude : .chatgpt
-            if answeredBy == .chatgpt || auth.hasClaudeKey { provider = answeredBy }
+            switch answer.provider {
+            case .chatgpt: provider = .chatgpt
+            case .claude: if auth.hasClaudeKey { provider = .claude }
+            case .apple: if canUseApple { provider = .apple }
+            }
         }
         publishWidget()
     }

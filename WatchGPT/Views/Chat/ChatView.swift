@@ -111,6 +111,7 @@ struct ChatView: View {
             case .clientVersion: ClientVersionView()
             case .quickPrompts: QuickPromptsView()
             case .claude: ClaudeSettingsView()
+            case .apple: AppleConsentView()
             case .places: PlacesView()
             case .privacy: PrivacyView()
             case let .gptChat(id, title): GPTChatView(chatID: id, title: title)

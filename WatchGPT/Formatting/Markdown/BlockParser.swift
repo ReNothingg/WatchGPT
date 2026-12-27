@@ -108,10 +108,12 @@ extension MathFormat {
                 let lang = String(trimmed.dropFirst(fence.count)).trimmingCharacters(in: .whitespaces)
                 let indent = line.prefix { $0 == " " }.count
                 var body: [String] = []
+                var closed = false
                 i += 1
                 while i < lines.count {
                     let t = lines[i].trimmingCharacters(in: .whitespaces)
                     if let close = fenceRun(t), close.first == fence.first, close.count >= fence.count, t.count == close.count {
+                        closed = true
                         i += 1
                         break
                     }
@@ -121,7 +123,8 @@ extension MathFormat {
                     body.append(String(l))
                     i += 1
                 }
-                out.append(.code(lang, body.joined(separator: "\n")))
+                let source = body.joined(separator: "\n")
+                out.append(Drawing.isDrawing(lang) ? .drawing(source, closed: closed) : .code(lang, source))
                 continue
             }
             if trimmed.contains("|"), i + 1 < lines.count, let aligns = tableSeparator(lines[i + 1]) {

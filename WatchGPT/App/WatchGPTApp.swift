@@ -44,6 +44,9 @@ struct WatchGPTApp: App {
                     if AskRequest.consume() { store.pendingAsk = true }
                 }
         }
+        .backgroundTask(.appRefresh(ChatStore.usageRefreshID)) {
+            await store.refreshUsageInBackground()
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 store.sceneBecameActive()

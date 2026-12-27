@@ -82,6 +82,8 @@ extension MathFormat {
                 return plainText(t)
             case let .code(_, code):
                 return code
+            case let .drawing(source, _):
+                return Drawing.title(in: source) ?? String(localized: "Чертёж")
             case let .table(rows, _):
                 return rows.map { $0.map(plainText).joined(separator: ", ") }.joined(separator: "\n")
             case let .list(items):

@@ -52,7 +52,7 @@ enum Handoff {
         var used = 0
         var omitted = false
         for message in usable.reversed() {
-            let speaker = message.role == .user ? String(localized: "Я") : (message.claude == true ? "Claude" : "ChatGPT")
+            let speaker = message.role == .user ? String(localized: "Я") : message.provider.title
             let line = "\(speaker): \(clip(message.text, messageBudget))"
             let size = line.utf8.count + 2
             if used + size > promptBudget {

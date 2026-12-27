@@ -4,12 +4,13 @@ struct ChatMessage: Codable, Identifiable, Equatable, Sendable {
     enum Role: String, Codable, Sendable { case user, assistant }
 
     enum Refinement: String, Codable, Sendable {
-        case shorter, longer
+        case shorter, longer, draw
 
         var label: String {
             switch self {
             case .shorter: return String(localized: "Короче")
             case .longer: return String(localized: "Подробнее")
+            case .draw: return String(localized: "Нарисуй")
             }
         }
 
@@ -17,6 +18,7 @@ struct ChatMessage: Codable, Identifiable, Equatable, Sendable {
             switch self {
             case .shorter: return "arrow.down.right.and.arrow.up.left"
             case .longer: return "arrow.up.left.and.arrow.down.right"
+            case .draw: return "chart.xyaxis.line"
             }
         }
 
@@ -26,12 +28,14 @@ struct ChatMessage: Codable, Identifiable, Equatable, Sendable {
                 return "Rewrite your previous answer much shorter: one or two sentences with only the key point. Reply in the same language as your previous answer."
             case .longer:
                 return "Expand your previous answer: add more detail, explanation and an example, but keep it easy to read on a small watch screen. Reply in the same language as your previous answer."
+            case .draw:
+                return "Illustrate your previous answer with one ```draw block that shows its key idea, plus one short sentence explaining what to look at. Reply in the same language as your previous answer."
             }
         }
 
         var verbosity: String {
             switch self {
-            case .shorter: return "low"
+            case .shorter, .draw: return "low"
             case .longer: return "high"
             }
         }
@@ -85,6 +89,8 @@ struct ChatMessage: Codable, Identifiable, Equatable, Sendable {
     var fromGPT: Bool?
     var refine: Refinement?
     var claude: Bool?
+    var apple: Bool?
+    var limitReached: Bool?
     var versions: [[ChatMessage]]?
     var versionIndex: Int?
     var images: [String]?
@@ -96,18 +102,35 @@ struct ChatMessage: Codable, Identifiable, Equatable, Sendable {
 
     var modelText: String { refine?.prompt ?? text }
 
+    var provider: Provider { claude == true ? .claude : apple == true ? .apple : .chatgpt }
+
+    var hasDrawing: Bool {
+        text.contains("```") && MathFormat.blocks(text).contains { if case .drawing = $0 { return true }; return false }
+    }
+
     var allImages: [String] {
         (images ?? []) + (versions ?? []).flatMap { $0.flatMap(\.allImages) }
     }
 }
 
 enum Provider: String, Codable, CaseIterable, Sendable {
-    case chatgpt, claude
+    case chatgpt, claude, apple
+
+    static var offered: [Provider] { AppleModel.isAvailable ? allCases : [.chatgpt, .claude] }
 
     var title: String {
         switch self {
         case .chatgpt: return "ChatGPT"
         case .claude: return "Claude"
+        case .apple: return "Apple"
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .chatgpt: return "sparkles"
+        case .claude: return "asterisk"
+        case .apple: return "apple.logo"
         }
     }
 }
@@ -187,7 +210,7 @@ struct ChatThread: Codable, Identifiable, Equatable, Sendable {
 
     var isFromGPT: Bool { id.hasPrefix(Self.gptPrefix) }
 
-    var isClaude: Bool { messages.last { $0.role == .assistant && !$0.isError }?.claude == true }
+    var provider: Provider { messages.last { $0.role == .assistant && !$0.isError }?.provider ?? .chatgpt }
 
     private static func clip(_ text: String, _ limit: Int) -> String {
         let flat = text

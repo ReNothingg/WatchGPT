@@ -2,15 +2,46 @@ import Foundation
 import WatchKit
 
 extension ChatStore {
-    static let usageMaxAge: TimeInterval = 300
+    static let usageMaxAge: TimeInterval = 60
+    static let usageRefreshID = "WatchGPT.usage"
     static let modelsMaxAge: TimeInterval = 6 * 3600
 
+    private var needsUsageRefresh: Bool {
+        guard let usage else { return true }
+        return Date.now.timeIntervalSince(usage.updatedAt) >= Self.usageMaxAge
+    }
+
+    private func scheduleUsageRefresh() {
+        guard auth.isSignedIn, AIConsent.shared.isGranted(.openAI) else { return }
+        // Reopening the app must not continually push a pending wake further out.
+        if let scheduledUsageRefresh, scheduledUsageRefresh > .now { return }
+        let date = Date.now.addingTimeInterval(20 * 60)
+        scheduledUsageRefresh = date
+        WKApplication.shared().scheduleBackgroundRefresh(
+            withPreferredDate: date, userInfo: Self.usageRefreshID as NSString
+        ) { [weak self] error in
+            guard let error else { return }
+            Task { @MainActor in
+                if self?.scheduledUsageRefresh == date { self?.scheduledUsageRefresh = nil }
+                DiagnosticsLog.shared.record(.usage, error)
+            }
+        }
+    }
+
+    func refreshUsageInBackground() async {
+        scheduledUsageRefresh = nil
+        scheduleUsageRefresh()
+        guard needsUsageRefresh else { return }
+        await refreshUsage()
+    }
+
     func refreshMeta(force: Bool = false) async {
-        guard auth.isSignedIn else { return }
+        guard auth.isSignedIn, AIConsent.shared.isGranted(.openAI) else { return }
+        scheduleUsageRefresh()
         let now = Date.now
         if !force, let last = lastMetaRefresh, now.timeIntervalSince(last) < 60 { return }
         lastMetaRefresh = now
-        let usageStale = force || usage.map { now.timeIntervalSince($0.updatedAt) >= Self.usageMaxAge } ?? true
+        let usageStale = force || needsUsageRefresh
         let modelsStale = modelsAreStale(maxAge: Self.modelsMaxAge)
         let claudeStale = auth.hasClaudeKey && claudeModelsAreStale(maxAge: Self.modelsMaxAge)
         await withTaskGroup(of: Void.self) { group in
@@ -69,19 +100,29 @@ extension ChatStore {
         return Date.now.timeIntervalSince(fetchedAt) >= maxAge
     }
 
-    func refreshUsage() async {
+    func refreshUsage(afterAnswer: Bool = false) async {
+        guard auth.isSignedIn, AIConsent.shared.isGranted(.openAI),
+              usageRequestID == nil || afterAnswer else { return }
+        // An earlier GET may still reflect the quota before the latest answer.
+        let id = UUID()
+        usageRequestID = id
+        defer { if usageRequestID == id { usageRequestID = nil } }
         do {
             let tokens = try await auth.validTokens()
-            let snapshot = try await ChatGPTClient(tokens: tokens).fetchUsage()
+            let snapshot: UsageSnapshot
+            do {
+                snapshot = try await ChatGPTClient(tokens: tokens).fetchUsage()
+            } catch ChatGPTClient.APIError.unauthorized {
+                guard usageRequestID == id, auth.tokens == tokens else { return }
+                let refreshed = try await auth.refresh()
+                snapshot = try await ChatGPTClient(tokens: refreshed).fetchUsage()
+            }
+            guard usageRequestID == id, auth.isSignedIn, !Task.isCancelled,
+                  AIConsent.shared.isGranted(.openAI) else { return }
             usageError = nil
             applyUsage(snapshot, replacingWindows: true)
-        } catch ChatGPTClient.APIError.unauthorized {
-            if (try? await auth.refresh()) != nil, let tokens = auth.tokens,
-               let snapshot = try? await ChatGPTClient(tokens: tokens).fetchUsage() {
-                usageError = nil
-                applyUsage(snapshot, replacingWindows: true)
-            }
         } catch {
+            guard usageRequestID == id, !GPTHistory.isCancellation(error) else { return }
             usageError = Self.describe(error)
             DiagnosticsLog.shared.record(.usage, error)
         }
@@ -186,6 +227,10 @@ extension ChatStore {
     }
 
     func signedOut() {
+        usageRequestID = nil
+        scheduledUsageRefresh = nil
+        lastMetaRefresh = nil
+        usageError = nil
         discardPendingImages()
         deleteAllChats()
         gptHistory.clear()

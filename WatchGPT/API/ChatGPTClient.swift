@@ -38,6 +38,7 @@ struct ChatGPTClient: Sendable {
         case source(ChatMessage.Source)
         case stopped(ChatMessage.StopNote)
         case searching
+        case searchFinished
         case usage(UsageSnapshot)
         case completed
     }
@@ -212,6 +213,7 @@ struct ChatGPTClient: Sendable {
                 }
             case "response.output_item.done":
                 if let item = event["item"] as? [String: Any], let index = event["output_index"] as? Int {
+                    if item["type"] as? String == "web_search_call" { continuation.yield(.searchFinished) }
                     for part in ReasoningPart.fromItem(item, at: index) {
                         continuation.yield(.reasoningPart(part))
                     }
@@ -316,6 +318,7 @@ struct ChatGPTClient: Sendable {
 
     func fetchUsage() async throws -> UsageSnapshot {
         var request = makeRequest(Self.baseURL.appending(path: "wham/usage"), method: "GET")
+        request.cachePolicy = .reloadIgnoringLocalCacheData
         request.timeoutInterval = 20
         let (data, response) = try await AppNetwork.regular.data(for: request)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0

@@ -7,7 +7,7 @@ extension ChatStore {
         var didFixEffort = false
         var didUpgradeClient = false
         let chatID = conversationID
-        let useClaude = provider == .claude
+        let provider = provider
         defer {
             status = .idle
             sendTask = nil
@@ -29,13 +29,17 @@ extension ChatStore {
             do {
                 let history = messages.filter { $0.id != replyID }
                 if text(of: replyID).isEmpty {
+                    status = .sending
                     update(replyID) { $0.reasoning = nil; $0.sources = nil; $0.stop = nil; $0.thinkingSeconds = nil }
                 }
                 let stream: AsyncThrowingStream<ChatGPTClient.StreamEvent, Error>
-                if useClaude {
+                switch provider {
+                case .claude:
                     guard let key = auth.claudeKey?.key else { throw AnthropicClient.APIError.noKey }
                     stream = AnthropicClient(apiKey: key).stream(messages: history, options: claudeOptions(reasoningEffort: reasoningEffort))
-                } else {
+                case .apple:
+                    stream = AppleModelClient().stream(messages: history, options: appleOptions(reasoningEffort: reasoningEffort))
+                case .chatgpt:
                     let tokens = try await auth.validTokens()
                     stream = ChatGPTClient(tokens: tokens).stream(messages: history, options: requestOptions(reasoningEffort: didFixEffort ? nil : reasoningEffort))
                 }
@@ -98,9 +102,9 @@ extension ChatStore {
                         case .waitingForNetwork:
                             flush()
                             if siriRequest { throw URLError(.notConnectedToInternet) }
-                            if status == .thinking { status = .waitingForNetwork }
+                            if status == .sending || status == .thinking { status = .waitingForNetwork }
                         case .responseStarted:
-                            if status == .waitingForNetwork { status = .thinking }
+                            if status == .sending || status == .waitingForNetwork { status = .thinking }
                         case let .textDelta(delta):
                             if status != .streaming {
                                 status = .streaming
@@ -133,6 +137,8 @@ extension ChatStore {
                         case .searching:
                             flush()
                             if status != .streaming && status != .searching { status = .searching }
+                        case .searchFinished:
+                            if status == .searching { status = .thinking }
                         case let .usage(snapshot):
                             applyUsage(snapshot)
                         case .completed:
@@ -155,12 +161,13 @@ extension ChatStore {
                     WKInterfaceDevice.current().play(.failure)
                 } else {
                     DiagnosticsLog.shared.markSuccess()
+                    if provider == .chatgpt { Task { await refreshUsage(afterAnswer: true) } }
                     widgetAnswer = makeWidgetAnswer(replyID: replyID, chatID: chatID) ?? widgetAnswer
                     await notifyAnswerReady(replyID: replyID, chatID: chatID)
                     if autoSpeak && !siriRequest { speaker.speak(text(of: replyID)) }
                 }
                 return
-            } catch where !useClaude && !didFixEffort && text(of: replyID).isEmpty && fixUnsupportedEffort(error) {
+            } catch where provider == .chatgpt && !didFixEffort && text(of: replyID).isEmpty && fixUnsupportedEffort(error) {
                 didFixEffort = true
                 continue
             } catch ChatGPTClient.APIError.unauthorized where !didRetryAuth {
@@ -185,14 +192,15 @@ extension ChatStore {
                     resumeOnActive = true
                     return
                 }
-                if !useClaude, !didUpgradeClient, text(of: replyID).isEmpty, await ClientVersion.refreshAfterError(error) {
+                if provider == .chatgpt, !didUpgradeClient, text(of: replyID).isEmpty, await ClientVersion.refreshAfterError(error) {
                     didUpgradeClient = true
                     continue
                 }
                 fail(replyID, error)
                 if case let ChatGPTClient.APIError.usageLimit(resetAt) = error {
+                    if let last = messages.last, last.isError { update(last.id) { $0.limitReached = true } }
                     if let resetAt { LimitReminder.schedule(at: resetAt) }
-                    Task { await refreshUsage() }
+                    Task { await refreshUsage(afterAnswer: true) }
                 }
                 return
             }

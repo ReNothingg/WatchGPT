@@ -1,6 +1,12 @@
 import SwiftUI
 
 struct InlineMathRenderer {
+    let keepTogether: Bool
+
+    init(keepTogether: Bool = false) {
+        self.keepTogether = keepTogether
+    }
+
     func render(_ node: MathNode, fs: CGFloat, offset: CGFloat = 0, script: Bool = false) -> AttributedString {
         switch node {
         case let .row(items):
@@ -133,6 +139,9 @@ struct InlineMathRenderer {
     }
 
     private func gap(_ em: CGFloat, fs: CGFloat) -> AttributedString {
+        if keepTogether, em >= 0.06, em < 0.8 {
+            return piece("\u{202F}", font: .system(size: fs), offset: 0)
+        }
         let s: String
         switch em {
         case 1.5...: s = "\u{2003}\u{2003}"

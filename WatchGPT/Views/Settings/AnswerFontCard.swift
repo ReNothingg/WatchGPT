@@ -3,6 +3,7 @@ import SwiftUI
 
 struct AnswerFontCard: View {
     @Binding var scale: Double
+    @State private var showFormats = false
 
     private var isDefault: Bool { abs(scale - 1) < 0.001 }
 
@@ -30,6 +31,32 @@ struct AnswerFontCard: View {
                 .minimumScaleFactor(0.5)
                 .frame(maxWidth: .infinity, minHeight: 30, alignment: .leading)
             FontScaleSlider(scale: $scale)
+            Button {
+                showFormats = true
+            } label: {
+                HStack(spacing: 5) {
+                    Image(systemName: "textformat")
+                    Text("Примеры оформления")
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right")
+                        .imageScale(.small)
+                }
+                .font(.caption2.weight(.medium))
+                .foregroundStyle(Theme.link)
+                .frame(minHeight: 28)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .sheet(isPresented: $showFormats) {
+                ScrollView {
+                    MarkdownText(text: Self.example, scale: scale)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 4)
+                        .padding(.bottom, 12)
+                }
+            }
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 9)
@@ -37,6 +64,90 @@ struct AnswerFontCard: View {
         .accessibilityElement(children: .contain)
         .animation(.snappy(duration: 0.2), value: scale)
     }
+
+    private static let example = Locale.current.language.languageCode?.identifier == "ru" ? #"""
+    ## Корни уравнения
+    **Ответ** · \(x_1=2\), \(x_2=3\)
+
+    \[x^2-5x+6=0\]
+
+    1. Разложим на множители.
+    \[(x-2)(x-3)=0\]
+    2. Приравняем *каждый* множитель к нулю.
+
+    > [!TIP]
+    > Нажми на график, чтобы проверить корни.
+
+    ```draw
+    x: 0..5
+    y: -1..4
+    plot y = x^2 - 5x + 6
+    point (2, 0) "2" green
+    point (3, 0) "3" green
+    ```
+
+    ---
+
+    ### Проверка
+    | \(x\) | \(x^2\) | \(y\) |
+    |:---:|:---:|:---:|
+    | 2 | 4 | **0** |
+    | 3 | 9 | **0** |
+
+    - [x] Оба корня подходят
+    - [ ] Проверить `x = 2`
+
+    ```python
+    x = 2
+    y = x*x-5*x+6
+    print(y)
+    ```
+
+    > <mark>Корень</mark> — значение, при котором функция равна нулю.
+
+    [Теорема Виета](https://ru.wikipedia.org/wiki/Теорема_Виета)
+    """# : #"""
+    ## Quadratic roots
+    **Answer** · \(x_1=2\), \(x_2=3\)
+
+    \[x^2-5x+6=0\]
+
+    1. Factor the expression.
+    \[(x-2)(x-3)=0\]
+    2. Set *each* factor to zero.
+
+    > [!TIP]
+    > Tap the graph to see where it crosses the \(x\)-axis.
+
+    ```draw
+    x: 0..5
+    y: -1..4
+    plot y = x^2 - 5x + 6
+    point (2, 0) "2" green
+    point (3, 0) "3" green
+    ```
+
+    ---
+
+    ### Check
+    | \(x\) | \(x^2\) | \(y\) |
+    |:---:|:---:|:---:|
+    | 2 | 4 | **0** |
+    | 3 | 9 | **0** |
+
+    - [x] Both roots work
+    - [ ] Test `x = 2`
+
+    ```python
+    x = 2
+    y = x*x-5*x+6
+    print(y)
+    ```
+
+    > A <mark>root</mark> is a value where the function equals zero.
+
+    [Vieta’s formulas](https://en.wikipedia.org/wiki/Vieta%27s_formulas)
+    """#
 }
 
 struct FontScaleSlider: View {

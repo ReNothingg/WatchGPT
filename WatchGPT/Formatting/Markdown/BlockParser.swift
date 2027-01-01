@@ -2,7 +2,8 @@ import SwiftUI
 
 extension MathFormat {
     static func blocks(_ text: String) -> [Block] {
-        guard text.containsBytes("```") || text.containsBytes("~~~") || text.containsAnyByte("|") || hasLineMarkers(text) else {
+        let text = text.containsAnyByte("\r") ? text.replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(of: "\r", with: "\n") : text
+        guard text.containsBytes("```") || text.containsBytes("~~~") || text.containsAnyByte("|#") || hasLineMarkers(text) else {
             return mathBlocks(text)
         }
         return structural(text)
@@ -15,18 +16,48 @@ extension MathFormat {
             while i < b.count, b[i] == 32 || b[i] == 9 { i += 1 }
             guard i < b.count else { return false }
             let c = b[i]
-            if c == UInt8(ascii: ">") { return true }
+            if c == UInt8(ascii: ">") || c == UInt8(ascii: "<") || c == UInt8(ascii: "_") || c == UInt8(ascii: "=") { return true }
             if c == UInt8(ascii: "-") || c == UInt8(ascii: "*") || c == UInt8(ascii: "+") {
-                if i + 1 < b.count, b[i + 1] == 32 { return true }
+                if i + 1 < b.count, b[i + 1] == 32 || b[i + 1] == 9 || b[i + 1] == c { return true }
             } else if c >= 48, c <= 57 {
                 var j = i
                 while j < b.count, b[j] >= 48, b[j] <= 57 { j += 1 }
-                if j + 1 < b.count, b[j] == UInt8(ascii: ".") || b[j] == UInt8(ascii: ")"), b[j + 1] == 32 { return true }
+                if j + 1 < b.count, b[j] == UInt8(ascii: ".") || b[j] == UInt8(ascii: ")"), b[j + 1] == 32 || b[j + 1] == 9 { return true }
             }
             while i < b.count, b[i] != 10 { i += 1 }
             i += 1
         }
         return false
+    }
+
+    private static func heading(_ line: String) -> Block? {
+        guard line.first == "#" else { return nil }
+        let level = line.prefix { $0 == "#" }.count
+        var title = line.dropFirst(level)
+        guard level <= 6, title.first?.isWhitespace == true else { return nil }
+        if title.last == "#", let last = title.lastIndex(where: { $0 != "#" }), title[last].isWhitespace {
+            title = title[...last]
+        }
+        return .heading(level, title.trimmingCharacters(in: .whitespaces))
+    }
+
+    private static func divider(_ line: String) -> Bool {
+        guard let marker = line.first, "-*_".contains(marker) else { return false }
+        var count = 0
+        for ch in line where !ch.isWhitespace {
+            guard ch == marker else { return false }
+            count += 1
+        }
+        return count >= 3
+    }
+
+    private static func quote(_ lines: [String]) -> Block {
+        if let first = lines.first?.trimmingCharacters(in: .whitespaces),
+           first.hasPrefix("[!"), first.hasSuffix("]"),
+           let kind = Callout(rawValue: first.dropFirst(2).dropLast().lowercased()) {
+            return .callout(kind, lines.dropFirst().joined(separator: "\n"))
+        }
+        return .quote(lines.joined(separator: "\n"))
     }
 
     private static func listMatch(_ line: String) -> (indent: Int, marker: ListMarker, text: String)? {
@@ -40,7 +71,7 @@ extension MathFormat {
         var marker: ListMarker
         var body: Substring
         if first == "-" || first == "*" || first == "+" {
-            guard rest.dropFirst().first == " " else { return nil }
+            guard rest.dropFirst().first?.isWhitespace == true else { return nil }
             if rest.allSatisfy({ $0 == first || $0 == " " }), rest.filter({ $0 == first }).count >= 3 { return nil }
             marker = .bullet
             body = rest.dropFirst(2)
@@ -48,13 +79,13 @@ extension MathFormat {
             let digits = rest.prefix { $0.isASCII && $0.isNumber }
             guard digits.count <= 9 else { return nil }
             let after = rest.dropFirst(digits.count)
-            guard let punct = after.first, punct == "." || punct == ")", after.dropFirst().first == " " else { return nil }
+            guard let punct = after.first, punct == "." || punct == ")", after.dropFirst().first?.isWhitespace == true else { return nil }
             marker = .number(String(digits) + ".")
             body = after.dropFirst(2)
         } else {
             return nil
         }
-        body = body.drop { $0 == " " }
+        body = body.drop { $0.isWhitespace }
         if case .bullet = marker, body.count >= 3, body.first == "[", body.dropFirst(2).first == "]" {
             let mark = body.dropFirst().first
             if mark == " " || mark == "x" || mark == "X" {
@@ -79,19 +110,11 @@ extension MathFormat {
         line.prefix { $0 == " " || $0 == "\t" }.reduce(0) { $0 + ($1 == "\t" ? 4 : 1) }
     }
 
-    private static func insideMath(_ lines: [String]) -> Bool {
-        guard !lines.isEmpty else { return false }
-        let s = lines.joined(separator: "\n")
-        func count(_ needle: String) -> Int { s.components(separatedBy: needle).count - 1 }
-        if count("$$") % 2 == 1 { return true }
-        if count("\\[") > count("\\]") { return true }
-        return count("\\begin{") > count("\\end{")
-    }
-
-    private static func structural(_ text: String) -> [Block] {
+    private static func structural(_ text: String, depth: Int = 0) -> [Block] {
         let lines = text.components(separatedBy: "\n")
         var out: [Block] = []
         var buffer: [String] = []
+        var mathEnd: String?
         var i = 0
 
         func flush() {
@@ -103,6 +126,13 @@ extension MathFormat {
         while i < lines.count {
             let line = lines[i]
             let trimmed = line.trimmingCharacters(in: .whitespaces)
+            // While a display formula is streaming, even a line like "- 2" belongs to it.
+            if let end = mathEnd {
+                buffer.append(line)
+                if line.contains(end) { mathEnd = nil }
+                i += 1
+                continue
+            }
             if let fence = fenceRun(trimmed) {
                 flush()
                 let lang = String(trimmed.dropFirst(fence.count)).trimmingCharacters(in: .whitespaces)
@@ -124,7 +154,43 @@ extension MathFormat {
                     i += 1
                 }
                 let source = body.joined(separator: "\n")
-                out.append(Drawing.isDrawing(lang) ? .drawing(source, closed: closed) : .code(lang, source))
+                if Drawing.isDrawing(lang) {
+                    out.append(.drawing(source, closed: closed))
+                } else if lang.lowercased() == "math" {
+                    out.append(.math(source))
+                } else {
+                    out.append(.code(lang, source))
+                }
+                continue
+            }
+            if let title = heading(trimmed) {
+                flush()
+                out.append(title)
+                i += 1
+                continue
+            }
+            if let previous = buffer.last, !previous.trimmingCharacters(in: .whitespaces).isEmpty,
+               !previous.containsBytes("$$"), !previous.containsBytes("\\]"), !previous.containsBytes("\\end{"),
+               let marker = trimmed.first, marker == "=" || marker == "-",
+               trimmed.count >= 3, trimmed.allSatisfy({ $0 == marker }) {
+                buffer.removeLast()
+                flush()
+                out.append(.heading(marker == "=" ? 1 : 2, previous))
+                i += 1
+                continue
+            }
+            if divider(trimmed) {
+                flush()
+                out.append(.divider)
+                i += 1
+                continue
+            }
+            if depth < maxNesting, trimmed.hasPrefix("<details>"), let section = details(lines, startingAt: i) {
+                flush()
+                // Show legacy HTML sections as ordinary, always-visible Markdown.
+                out.append(.heading(3, section.title))
+                out.append(contentsOf: structural(section.content, depth: depth + 1))
+                i = section.next
                 continue
             }
             if trimmed.contains("|"), i + 1 < lines.count, let aligns = tableSeparator(lines[i + 1]) {
@@ -148,17 +214,17 @@ extension MathFormat {
                     continue
                 }
             }
-            if quoteContent(line) != nil, !insideMath(buffer) {
+            if quoteContent(line) != nil {
                 flush()
                 var body: [String] = []
                 while i < lines.count, let q = quoteContent(lines[i]) {
                     body.append(q)
                     i += 1
                 }
-                out.append(.quote(body.joined(separator: "\n")))
+                out.append(quote(body))
                 continue
             }
-            if listMatch(line) != nil, !insideMath(buffer) {
+            if listMatch(line) != nil {
                 flush()
                 var items: [ListItem] = []
                 var stack: [Int] = []
@@ -178,18 +244,88 @@ extension MathFormat {
                         i = j
                         continue
                     }
-                    guard leadingIndent(lines[i]) >= 2, fenceRun(t) == nil, quoteContent(lines[i]) == nil, !items.isEmpty else { break }
+                    guard leadingIndent(lines[i]) >= 2, fenceRun(t) == nil, quoteContent(lines[i]) == nil,
+                          heading(t) == nil, !divider(t), !t.hasPrefix("\\["), !t.hasPrefix("$$"), !items.isEmpty else { break }
                     items[items.count - 1].text += "\n" + t
                     i += 1
                 }
                 out.append(.list(items))
                 continue
             }
+            if line.containsAnyByte("\\$") {
+                mathEnd = pendingMathEnd(line)
+            }
             buffer.append(line)
             i += 1
         }
         flush()
         return out
+    }
+
+    private static func pendingMathEnd(_ line: String) -> String? {
+        var rest = line[...]
+        while let start = rest.firstIndex(where: { "$\\`".contains($0) }) {
+            rest = rest[start...]
+            let end: String
+            if rest.hasPrefix("`") {
+                end = String(rest.prefix { $0 == "`" })
+                rest = rest.dropFirst(end.count)
+            } else if rest.hasPrefix("$$") || rest.hasPrefix("\\[") || rest.hasPrefix("\\(") {
+                end = rest.first == "$" ? "$$" : rest.hasPrefix("\\[") ? "\\]" : "\\)"
+                rest = rest.dropFirst(2)
+            } else if rest.hasPrefix("\\begin{"), let brace = rest.firstIndex(of: "}") {
+                end = "\\end" + rest[...brace].dropFirst(6)
+                rest = rest[rest.index(after: brace)...]
+            } else {
+                rest = rest.dropFirst()
+                continue
+            }
+            guard let match = rest.range(of: end) else { return end.first == "`" ? nil : end }
+            rest = rest[match.upperBound...]
+        }
+        return nil
+    }
+
+    private static func details(_ lines: [String], startingAt start: Int) -> (title: String, content: String, next: Int)? {
+        var index = start
+        var body: [String] = []
+        var fence: String?
+        var depth = 1
+        // Avoid rescanning the entire message for every unpaired opening tag.
+        let first = lines[start].trimmingCharacters(in: .whitespaces).dropFirst("<details>".count)
+        if first.isEmpty {
+            guard start + 1 < lines.count, lines[start + 1].trimmingCharacters(in: .whitespaces).hasPrefix("<summary>") else { return nil }
+        } else if !first.trimmingCharacters(in: .whitespaces).hasPrefix("<summary>") { return nil }
+        while index < lines.count {
+            var line = lines[index]
+            if index == start {
+                line = String(line.trimmingCharacters(in: .whitespaces).dropFirst("<details>".count))
+            }
+            index += 1
+            let trimmed = line.trimmingCharacters(in: .whitespaces)
+            if let open = fence {
+                if trimmed.hasPrefix(open), trimmed.allSatisfy({ $0 == open.first }) { fence = nil }
+            } else if let run = fenceRun(trimmed) {
+                fence = run
+            } else {
+                if trimmed.hasPrefix("<details>") { depth += 1 }
+                if trimmed.hasSuffix("</details>") {
+                    depth -= 1
+                    if depth == 0 {
+                        body.append(String(trimmed.dropLast("</details>".count)))
+                        break
+                    }
+                }
+            }
+            body.append(line)
+        }
+        // Accept a partial section during streaming.
+        let raw = body.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+        guard raw.hasPrefix("<summary>"), let close = raw.range(of: "</summary>") else { return nil }
+        let title = raw[..<close.lowerBound].dropFirst("<summary>".count).trimmingCharacters(in: .whitespacesAndNewlines)
+        let content = raw[close.upperBound...].trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !title.isEmpty, !content.isEmpty else { return nil }
+        return (title, content, index)
     }
 
     private static func fenceRun(_ trimmed: String) -> String? {

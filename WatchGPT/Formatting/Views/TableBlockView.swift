@@ -11,10 +11,14 @@ struct TableBlockView: View {
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            grid(size: (fontSize * 0.86).rounded())
-            grid(size: (fontSize * 0.74).rounded())
-            stacked(size: (fontSize * 0.86).rounded())
+            grid(size: max(11, (fontSize * 0.90).rounded()))
+            grid(size: max(10, (fontSize * 0.78).rounded()))
+            stacked(size: max(11, (fontSize * 0.88).rounded()))
         }
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 6)
+        .padding(.vertical, 4)
+        .background(Theme.surfaceDim, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
         .contentShape(Rectangle())
         .pressPop(longPress)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -35,7 +39,7 @@ struct TableBlockView: View {
                         cell(rows[r][c], column: c, size: size, header: false)
                     }
                 }
-                if r != bodyRows.last {
+                if r != rows.indices.last {
                     line(strong: false)
                 }
             }
@@ -44,14 +48,15 @@ struct TableBlockView: View {
     }
 
     private func cell(_ text: String, column: Int, size: CGFloat, header: Bool) -> some View {
-        let fs = header ? (size * 0.86).rounded() : size
+        let fs = header ? max(10, (size * 0.92).rounded()) : size
         return CappedWidth(cap: size * 8) {
             Text(MathFormat.inline(text, size: fs))
                 .font(.system(size: fs, weight: header ? .semibold : .regular))
                 .monospacedDigit()
-                .foregroundStyle(header ? Theme.secondaryText : Theme.accent)
+                .foregroundStyle(header ? Theme.link : Theme.accent)
                 .multilineTextAlignment(textAlignment(column))
         }
+        .frame(minWidth: columns.count <= 3 ? size * 2.45 : 0, alignment: Alignment(horizontal: columnAlignment(column), vertical: .center))
         .padding(.vertical, header ? 3 : 5)
         .gridColumnAlignment(columnAlignment(column))
     }
@@ -64,6 +69,9 @@ struct TableBlockView: View {
 
     private func stacked(size: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
+            if rows.count == 1 {
+                HorizontalPan { grid(size: size) }
+            }
             ForEach(bodyRows, id: \.self) { r in
                 VStack(alignment: .leading, spacing: 2) {
                     Text(MathFormat.inline(rows[r][0], size: size))
@@ -84,7 +92,7 @@ struct TableBlockView: View {
                     }
                 }
                 .padding(.vertical, 5)
-                if r != bodyRows.last && !bodyRows.isEmpty {
+                if r != rows.indices.last {
                     line(strong: false)
                 }
             }

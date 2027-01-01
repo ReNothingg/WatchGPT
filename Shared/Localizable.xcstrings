@@ -1289,6 +1289,22 @@
         }
       }
     },
+    "QR-код ссылки" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link QR code"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR-код ссылки"
+          }
+        }
+      }
+    },
     "Siri задаёт вопрос ChatGPT и зачитывает ответ, не открывая приложение." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1643,6 +1659,22 @@
         }
       }
     },
+    "Важно" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Important"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Важно"
+          }
+        }
+      }
+    },
     "Ввести текст" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1757,6 +1789,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "включено"
+          }
+        }
+      }
+    },
+    "Внимание" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warning"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Внимание"
           }
         }
       }
@@ -4921,6 +4969,22 @@
         }
       }
     },
+    "Осторожно" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caution"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Осторожно"
+          }
+        }
+      }
+    },
     "Ответ" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -5287,6 +5351,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Открыть на iPhone"
+          }
+        }
+      }
+    },
+    "Открыть ссылку" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open link"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть ссылку"
           }
         }
       }
@@ -6274,6 +6354,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Приложение"
+          }
+        }
+      }
+    },
+    "Примечание" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Примечание"
+          }
+        }
+      }
+    },
+    "Примеры оформления" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rich messages"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Примеры оформления"
           }
         }
       }
@@ -7418,6 +7530,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сначала разрешите передачу вопросов ИИ-сервису в приложении WatchGPT."
+          }
+        }
+      }
+    },
+    "Совет" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tip"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Совет"
           }
         }
       }

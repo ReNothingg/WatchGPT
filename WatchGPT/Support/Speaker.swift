@@ -77,9 +77,7 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
 
     nonisolated static func plain(_ text: String) -> String {
         var s = MathFormat.plain(text)
-        s = s.replacingOccurrences(of: #"\[([^\]]+)\]\([^)]+\)"#, with: "$1", options: .regularExpression)
         s = s.replacingOccurrences(of: #"https?://\S+"#, with: "", options: .regularExpression)
-        s = s.replacingOccurrences(of: #"[*_`#>]+"#, with: "", options: .regularExpression)
         s = s.replacingOccurrences(of: #"(?m)^\s*[-•]\s+"#, with: "", options: .regularExpression)
         return s.trimmingCharacters(in: .whitespacesAndNewlines)
     }

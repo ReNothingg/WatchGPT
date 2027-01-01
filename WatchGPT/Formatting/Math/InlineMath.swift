@@ -41,29 +41,80 @@ extension MathFormat {
         return node
     }
 
-    private static func renderInline(_ text: String, size: CGFloat) -> AttributedString {
+    static func webLink(_ url: URL) -> Bool {
+        guard let scheme = url.scheme?.lowercased(), scheme == "https" || scheme == "http" else { return false }
+        return url.host?.isEmpty == false && url.user == nil && url.password == nil
+    }
+
+    // Keep Markdown parsing identical for the watch, speech, previews and widgets.
+    // A nil size produces plain characters, including a linear version of each formula.
+    private static func renderInline(_ text: String, size: CGFloat?) -> AttributedString {
         let (masked, maths) = mask(text)
         let attributed = (try? AttributedString(
             markdown: masked,
             options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace, failurePolicy: .returnPartiallyParsedIfPossible)
         )) ?? AttributedString(masked)
-        guard !maths.isEmpty else { return attributed }
-
-        let renderer = InlineMathRenderer()
+        if maths.isEmpty, !text.containsAnyByte("<`[:") {
+            return attributed
+        }
         var result = AttributedString()
+        var tags: [String] = []
         for run in attributed.runs {
+            let raw = String(attributed[run.range].characters)
+            let intent = run.inlinePresentationIntent ?? []
+            if intent.contains(.inlineHTML) {
+                let tag = raw.lowercased()
+                if ["<br>", "<br/>", "<br />"].contains(tag) {
+                    result += AttributedString("\n")
+                    continue
+                }
+                if ["<u>", "<mark>", "<sub>", "<sup>", "<kbd>"].contains(tag) {
+                    tags.append(tag)
+                    continue
+                }
+                if let last = tags.last, tag == "</" + last.dropFirst() {
+                    tags.removeLast()
+                    continue
+                }
+            }
+            let link = (run.link ?? run.imageURL).flatMap { webLink($0) ? $0 : nil }
             var buffer = ""
             func flush() {
                 guard !buffer.isEmpty else { return }
-                var piece = AttributedString(buffer)
-                piece.setAttributes(run.attributes)
+                let code = intent.contains(.code) || tags.contains("<kbd>")
+                let keepTogether = size != nil && code && buffer.count <= 10
+                var piece = AttributedString(keepTogether ? buffer.replacingOccurrences(of: " ", with: "\u{00a0}") : buffer)
+                if let size {
+                    piece.inlinePresentationIntent = intent
+                    piece.link = link
+                    if code {
+                        piece.font = Font.system(size: max(10, size * 0.9), design: .monospaced)
+                        piece.backgroundColor = Theme.raised
+                    }
+                    if tags.contains("<u>") { piece.underlineStyle = .single }
+                    if tags.contains("<mark>") {
+                        piece.foregroundColor = Color.yellow
+                        piece.backgroundColor = Color.yellow.opacity(0.16)
+                    }
+                    if let script = tags.last(where: { $0 == "<sub>" || $0 == "<sup>" }) {
+                        piece.font = Font.system(size: size * 0.75)
+                        piece.baselineOffset = size * (script == "<sup>" ? 0.33 : -0.16)
+                    }
+                }
                 result += piece
                 buffer = ""
             }
-            for ch in String(attributed[run.range].characters) {
+            for ch in raw {
                 if let k = placeholderIndex(ch), k < maths.count {
                     flush()
-                    result += renderer.render(parsed(maths[k]), fs: size)
+                    if let size {
+                        let renderer = InlineMathRenderer(keepTogether: maths[k].count <= 10)
+                        var formula = renderer.render(parsed(maths[k]), fs: size)
+                        formula.link = link
+                        result += formula
+                    } else {
+                        result += AttributedString(PlainMath.render(parsed(maths[k])))
+                    }
                 } else {
                     buffer.append(ch)
                 }
@@ -73,9 +124,16 @@ extension MathFormat {
         return result
     }
 
-    static func plain(_ text: String) -> String {
-        blocks(text).map { block -> String in
+    static func plain(_ text: String, depth: Int = 0) -> String {
+        guard depth < maxNesting else { return plainText(text) }
+        return blocks(text).compactMap { block -> String? in
             switch block {
+            case .divider:
+                return nil
+            case let .heading(_, title):
+                return plainText(title)
+            case let .callout(kind, inner):
+                return kind.title + ". " + plain(inner, depth: depth + 1)
             case let .math(latex):
                 return PlainMath.render(MathParser.parse(latex))
             case let .text(t):
@@ -97,24 +155,14 @@ extension MathFormat {
                     return String(repeating: "  ", count: item.level) + prefix + plainText(item.text)
                 }.joined(separator: "\n")
             case let .quote(inner):
-                return plain(inner)
+                return plain(inner, depth: depth + 1)
             }
         }
         .joined(separator: "\n")
     }
 
     private static func plainText(_ t: String) -> String {
-        let (masked, maths) = mask(t)
-        guard !maths.isEmpty else { return t }
-        var out = ""
-        for ch in masked {
-            if let k = placeholderIndex(ch), k < maths.count {
-                out += PlainMath.render(MathParser.parse(maths[k]))
-            } else {
-                out.append(ch)
-            }
-        }
-        return out
+        String(renderInline(t, size: nil).characters)
     }
 
     private static let placeholderBase: UInt32 = 0xE000
@@ -137,13 +185,20 @@ extension MathFormat {
         var i = 0
 
         func add(_ latex: String) {
+            guard maths.count < 0x1000 else { out.append(contentsOf: latex); return }
             out.append(placeholder(maths.count))
             maths.append(latex)
         }
 
         while i < c.count {
             if c[i] == "`" {
-                let end = c.find("`", from: i + 1).map { $0 + 1 } ?? c.count
+                let fence = String(c[i...].prefix { $0 == "`" })
+                let end = c.find(fence, from: i + fence.count).map { $0 + fence.count } ?? c.count
+                out.append(contentsOf: c[i..<end])
+                i = end
+            } else if c.has("](", at: i) {
+                // Dollar signs and underscores inside a link destination are URL data.
+                let end = c.find(")", from: i + 2).map { $0 + 1 } ?? c.count
                 out.append(contentsOf: c[i..<end])
                 i = end
             } else if c.has("\\(", at: i) {
@@ -203,13 +258,23 @@ extension MathFormat {
         var maths = maths
         var tokens: [(start: Int, end: Int, strong: Bool, weak: Bool)] = []
         var i = 0
+        var codeFence = 0
         while i < c.count {
             if c[i].isWhitespace { i += 1; continue }
             let start = i
             while i < c.count, !c[i].isWhitespace { i += 1 }
             let word = String(c[start..<i])
-            let usable = !word.containsBytes("://") && !word.containsAnyByte("@`")
+            let usable = codeFence == 0 && !word.containsBytes("://") && !word.containsAnyByte("@`") && !word.containsBytes("](")
                 && !word.unicodeScalars.contains { $0.value >= placeholderBase && $0.value < placeholderBase + 0x1000 }
+            if word.containsAnyByte("`") {
+                var j = start
+                while j < i {
+                    guard c[j] == "`" else { j += 1; continue }
+                    let run = c[j..<i].prefix { $0 == "`" }.count
+                    if codeFence == 0 { codeFence = run } else if codeFence == run { codeFence = 0 }
+                    j += run
+                }
+            }
             let strong = usable && mayBeStrong(word) && matches(strongRegex, word)
             tokens.append((start, i, strong, usable))
         }
@@ -243,6 +308,7 @@ extension MathFormat {
         var out: [Character] = []
         var last = 0
         for (s, t) in spans {
+            guard maths.count < 0x1000 else { break }
             out.append(contentsOf: c[last..<s])
             out.append(placeholder(maths.count))
             maths.append(String(c[s..<t]))

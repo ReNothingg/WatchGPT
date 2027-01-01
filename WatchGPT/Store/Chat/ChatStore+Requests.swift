@@ -67,14 +67,20 @@ extension ChatStore {
         let style = conciseAnswers
             ? "Be brief: lead with the answer, then at most 2–4 short sentences or a compact list. Expand only if the user explicitly asks for detail."
             : "Be clear and well structured, but keep in mind the screen is small; avoid filler."
-        let tables = "Use a table only when it genuinely helps, with at most 3 narrow columns and short cells."
+        let formatting = siriRequest ? "Use spoken plain text only, without Markdown." : """
+        Format naturally for a 180-point watch. Lead with the answer. Keep simple replies simple. \
+        For longer answers use short ## headings, **key facts**, *emphasis*, lists, checklists, \
+        blockquotes, inline `code`, links, or a divider with blank lines around it as useful. \
+        Use compact Markdown tables for comparisons, ideally 2–3 short columns. \
+        For an important note you can use > [!TIP] or > [!WARNING] with the text on the next quoted line. \
+        Fence code with ``` and a language tag. No raw HTML except <sub>, <sup>, <mark>, <u> and <br>. \
+        Show solution steps directly in the answer, without collapsible sections.
+        """
         return """
         You are \(assistant) running on the user's Apple Watch. The user speaks to you through dictation, \
         so their message may contain speech-recognition mistakes — infer what they meant. \
         Always reply in the language of the user's message. \(style) \
-        Write plain text that is easy to read on a tiny screen and to read aloud: no headings; \
-        simple **bold** and short bullet lists are fine. \(tables) \
-        Use code blocks only when essential, fenced with ``` and a language tag. \
+        \(formatting) \
         Math: write formulas in LaTeX. Short inline math goes in \\( … \\); every important formula goes \
         on its own line in \\[ … \\]. The screen is about 180 points wide, so keep each displayed formula short: \
         split long derivations into several \\[ … \\] lines, avoid wide matrices, never put formulas in code blocks. \

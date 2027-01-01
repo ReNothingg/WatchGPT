@@ -146,7 +146,6 @@
 		A829B8908C1D4516D711B709 /* WatchTunnel.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB882DD223CAB498716008A1 /* WatchTunnel.swift */; };
 		C0FFEE000000000000000009 /* PrivacyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE000000000000000008 /* PrivacyView.swift */; };
 		C0FFEE00000000000000000B /* ConsentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE00000000000000000A /* ConsentView.swift */; };
-		0498A5FF5F51AD655361490D = {isa = PBXBuildFile; fileRef = 6DD35AD5F90F8FF4EED4D20B; };
 		CBFCB9268DF760F080F6BE22 = {isa = PBXBuildFile; fileRef = A1C7E5D7FCEE4741626ACA5F; };
 		53913DEA77DC9C0A910BC4D5 /* Drawing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D16C8EBAA523D3302E8AFB7 /* Drawing.swift */; };
 		B93F101103804FDC4F578065 /* DrawExpression.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48C881B2AD1F412435D176C3 /* DrawExpression.swift */; };
@@ -325,7 +324,6 @@
 		FB882DD223CAB498716008A1 /* WatchTunnel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchTunnel.swift; sourceTree = "<group>"; };
 		C0FFEE000000000000000008 /* PrivacyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivacyView.swift; sourceTree = "<group>"; };
 		C0FFEE00000000000000000A /* ConsentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConsentView.swift; sourceTree = "<group>"; };
-		6DD35AD5F90F8FF4EED4D20B = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoSolution.swift; sourceTree = "<group>"; };
 		A1C7E5D7FCEE4741626ACA5F = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttachmentViewer.swift; sourceTree = "<group>"; };
 		3D16C8EBAA523D3302E8AFB7 /* Drawing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Drawing.swift; sourceTree = "<group>"; };
 		48C881B2AD1F412435D176C3 /* DrawExpression.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrawExpression.swift; sourceTree = "<group>"; };
@@ -678,7 +676,6 @@
 				E7C1A0DE00000000000000C2 /* ClientVersion.swift */,
 				49C9C6E115012AD1A9E6BB68 /* ChatModels.swift */,
 				52FD0B41AFC1595E96E1DFAB /* History */,
-				6DD35AD5F90F8FF4EED4D20B,
 			);
 			path = API;
 			sourceTree = "<group>";
@@ -972,7 +969,6 @@
 				B60C7F69B8FAC56865CE8C42 /* Theme.swift in Sources */,
 				DDAC50715972EAB421759B4A /* Transcriber.swift in Sources */,
 				BDA1D48A63A77F87933F9B95 /* WatchGPTApp.swift in Sources */,
-				0498A5FF5F51AD655361490D,
 				CBFCB9268DF760F080F6BE22,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

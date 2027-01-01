@@ -5,17 +5,29 @@ struct MathRichText: View {
     let fontSize: CGFloat
     let font: Font
     var live = false
+    var depth = 0
 
     var body: some View {
-        let blocks = live ? Self.parse(text) : Self.cachedBlocks(text)
+        let blocks: [MathFormat.Block] = depth >= MathFormat.maxNesting ? [.text(text)] : live ? Self.parse(text) : Self.cachedBlocks(text)
         if blocks.count == 1, case let .text(t) = blocks[0] {
             InlineMathText(text: t, fontSize: fontSize, font: font, cached: !live)
         } else {
             VStack(alignment: .leading, spacing: (fontSize * 0.4).rounded()) {
                 ForEach(Array(blocks.enumerated()), id: \.offset) { index, block in
+                    let streaming = live && index == blocks.count - 1
                     switch block {
+                    case let .heading(level, title):
+                        heading(level, title: title, first: index == 0, cached: !streaming)
+                    case .divider:
+                        Rectangle()
+                            .fill(Theme.track)
+                            .frame(height: 1)
+                            .padding(.vertical, 3)
+                            .accessibilityHidden(true)
+                    case let .callout(kind, inner):
+                        QuoteBlockView(text: inner, fontSize: fontSize, font: font, live: streaming, depth: depth + 1, kind: kind)
                     case let .text(t):
-                        InlineMathText(text: t, fontSize: fontSize, font: font, cached: !live || index < blocks.count - 1)
+                        InlineMathText(text: t, fontSize: fontSize, font: font, cached: !streaming)
                             .equatable()
                     case let .math(latex):
                         DisplayMathBlock(latex: latex, fontSize: fontSize)
@@ -28,14 +40,23 @@ struct MathRichText: View {
                     case let .table(rows, aligns):
                         TableBlockView(rows: rows, aligns: aligns, fontSize: fontSize)
                     case let .list(items):
-                        ListBlockView(items: items, fontSize: fontSize, font: font, cached: !live || index < blocks.count - 1)
+                        ListBlockView(items: items, fontSize: fontSize, font: font, cached: !streaming)
                     case let .quote(inner):
-                        QuoteBlockView(text: inner, fontSize: fontSize, font: font, live: live && index == blocks.count - 1)
+                        QuoteBlockView(text: inner, fontSize: fontSize, font: font, live: streaming, depth: depth + 1)
                     }
                 }
             }
             .contentShape(Rectangle())
         }
+    }
+
+    private func heading(_ level: Int, title: String, first: Bool, cached: Bool) -> some View {
+        let factor: CGFloat = level == 1 ? 1.30 : level == 2 ? 1.16 : level == 3 ? 1.07 : 1
+        let size = (fontSize * factor).rounded()
+        return InlineMathText(text: title, fontSize: size, font: .system(size: size, weight: level <= 2 ? .bold : .semibold), cached: cached)
+            .padding(.top, first ? 0 : (fontSize * 0.35).rounded())
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
     }
 
     private final class BlocksBox {
@@ -46,6 +67,7 @@ struct MathRichText: View {
     private static let blocksCache: NSCache<NSString, BlocksBox> = {
         let cache = NSCache<NSString, BlocksBox>()
         cache.countLimit = 80
+        cache.totalCostLimit = 500_000
         return cache
     }()
 
@@ -57,7 +79,7 @@ struct MathRichText: View {
         let key = text as NSString
         if let hit = blocksCache.object(forKey: key) { return hit.value }
         let value = parse(text)
-        blocksCache.setObject(BlocksBox(value), forKey: key)
+        blocksCache.setObject(BlocksBox(value), forKey: key, cost: text.utf8.count)
         return value
     }
 
